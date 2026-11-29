@@ -6,7 +6,11 @@
         <title>중세국어 TTS</title>
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
         <style>
-            body { font-family: 'Noto Sans KR'; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+            /* 옛한글은 조합(첫가끝)을 지원하는 폰트여야 분리되지 않습니다
+               구글 웹폰트 Noto Sans KR 에는 옛한글 자모가 없어서 시스템 폰트를 먼저 쓰고,
+               한글 폰트가 없는 환경에서만 웹폰트를 씁니다 */
+            :root { --hangul-font: 'Noto Sans CJK KR', 'Source Han Sans K', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; }
+            body { font-family: var(--hangul-font); max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
             textarea { width: 100%; height: 6rem; font-size: 1.2rem; box-sizing: border-box; }
             #error { color: #c00; min-height: 1.5em; }
             table { border-collapse: collapse; width: 100%; }
@@ -17,7 +21,7 @@
             .playing { outline: 2px solid #333; font-weight: bold; }
             button { font-size: 1rem; padding: 0.3rem 1rem; margin-top: 0.5rem; }
             textarea {
-                font-family: 'Noto Sans KR';
+                font-family: var(--hangul-font);
             }
         </style>
     </head>
