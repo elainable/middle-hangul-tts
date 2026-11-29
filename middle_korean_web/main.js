@@ -9,6 +9,9 @@ const SMOOTH = 0.35;
 const PREFETCH_DELAY = 500;
 const SPACE = 0.3; // 띄어쓰기 쉼 길이 (글자 1개 대비)
 
+// 띄어쓰기는 parse 결과에서 발음이 " " 인 칸으로 따로 들어옵니다
+const isSpace = (c) => c.speek === " ";
+
 let chars = [];
 let chunks = [];
 let cache = new Map();
@@ -26,15 +29,15 @@ function render() {
         error.textContent = e.message ?? String(e);
     }
     output.innerHTML = chars
-        .map((c) => `<tr class="${c.tone}${c.space ? " space" : ""}"><td>${c.spell}</td><td>${c.speek}</td><td>${c.tone}</td><td>${c.pitch.toFixed(2)}</td><td>${c.rate.toFixed(2)}</td></tr>`)
+        .map((c) => `<tr class="${c.tone}${isSpace(c) ? " space" : ""}"><td>${c.spell}</td><td>${c.speek}</td><td>${c.tone}</td><td>${c.pitch.toFixed(2)}</td><td>${c.rate.toFixed(2)}</td></tr>`)
         .join("");
     chunks = [];
     for (let start = 0; start < chars.length; start += CHUNK) {
         const items = chars.slice(start, start + CHUNK);
         const offsets = [];
         let total = 0;
-        for (const c of items) offsets.push(total), (total += c.space ? 1 + SPACE : 1);
-        const text = items.map((c) => c.speek + (c.space ? " " : "")).join("");
+        for (const c of items) offsets.push(total), (total += isSpace(c) ? SPACE : 1);
+        const text = items.map((c) => c.speek).join("");
         chunks.push({ start, items, offsets, total, text });
     }
 }
