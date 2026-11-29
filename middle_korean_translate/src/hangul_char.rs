@@ -5,7 +5,7 @@
 //!
 //! 이 모듈은 그러한 저장 방식의 데이터를 초성 중성 종성으로 분리합니다
 
-use crate::hangul_common::{jong_from_archaic, jong_to_cho};
+use crate::hangul_common::jong_to_cho;
 
 /// 한글을 저장하는 하나의 구조입니다
 ///
@@ -55,6 +55,21 @@ pub const HANGUL_JONGSEONG_BASE: u32 = 0x11A8;
 /// 종성 유니코드 중 가장 뒤에 위치합니다
 pub const HANGUL_JONGSEONG_END: u32 = 0x11FF;
 
+/// 현대한글 초성의 유니코드 중 'ㅎ'의 유니코드입니다
+/// 이 뒤로는 옛 초성입니다
+pub const HANGUL_MODERN_CHO_END: u32 = 0x1112;
+
+/// 현대한글 중성의 유니코드 중 'ㅏ'의 유니코드입니다
+pub const HANGUL_MODERN_JUNG_BASE: u32 = 0x1161;
+
+/// 현대한글 중성의 유니코드 중 'ㅣ'의 유니코드입니다
+/// 이 뒤로는 옛 중성입니다
+pub const HANGUL_MODERN_JUNG_END: u32 = 0x1175;
+
+/// 현대한글 종성의 유니코드 중 'ㅎ'의 유니코드입니다
+/// 이 뒤로는 옛 종성입니다
+pub const HANGUL_MODERN_JONG_END: u32 = 0x11C2;
+
 /// 호환용 한글 자모의 유니코드 중 'ㄱ'의 유니코드입니다
 /// 할당된 호환용 한글 자모 유니코드 중 가장 앞에 위치합니다
 pub const HANGUL_COMPAT_JAMO_BASE: u32 = 0x3131;
@@ -93,30 +108,6 @@ impl HangulChar {
         let jong = hangul_offset % HANGUL_JONG_COUNT;
 
         Ok(Self { cho, jung, jong })
-    }
-
-    pub fn from_archaic(cho: char, jung: char, jong: Option<char>) -> Self {
-        let cho_idx = match cho {
-            '\u{1140}' | '\u{317F}' | '\u{112B}' | '\u{3178}' | '\u{114C}' | '\u{3181}'
-            | '\u{1159}' | '\u{3186}' => 11, // ㅿ, ㅸ, ㆁ, ㆆ -> ㅇ(11)
-            '\u{1121}' | '\u{1132}' => 8, // ㅽ -> ㅃ(8)
-            '\u{112D}' => 1,              // ㅺ -> ㄲ(1)
-            '\u{112F}' => 4,              // ㅼ -> ㄸ(4)
-            '\u{1136}' => 13,             // ㅾ -> ㅉ(13)
-            c => (c as u32).saturating_sub(0x1100),
-        };
-
-        let jung_idx = match jung {
-            '\u{119E}' => 0, // ㆍ    (아래아)    -> ㅏ(0)
-            '\u{11A2}' => 2, // ᆢ     (쌍아래아)  -> ㅑ(2)
-            c => (c as u32).saturating_sub(0x1161),
-        };
-
-        Self {
-            cho: cho_idx,
-            jung: jung_idx,
-            jong: jong_from_archaic(jong.unwrap_or_default()),
-        }
     }
 }
 
