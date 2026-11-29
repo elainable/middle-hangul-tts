@@ -5,7 +5,7 @@
 //!
 //! 이 모듈은 그러한 저장 방식의 데이터를 초성 중성 종성으로 분리합니다
 
-use crate::hangul_common::jong_to_cho;
+use crate::hangul_common::{jong_split, jong_to_cho};
 
 /// 한글을 저장하는 하나의 구조입니다
 ///
@@ -114,8 +114,14 @@ impl HangulChar {
 impl HangulChar {
     pub fn sori_link(&mut self, other: &mut Self) -> Result<(), String> {
         if self.jong != 0 && self.jong != 21 && other.cho == 11 {
-            other.cho = jong_to_cho(self.jong)?;
-            self.jong = 0;
+            // 겹받침은 뒤쪽 자음만 넘기고 앞쪽 자음은 받침으로 남깁니다 (닭이 -> 달기)
+            if let Some((remain, cho)) = jong_split(self.jong) {
+                other.cho = cho;
+                self.jong = remain;
+            } else {
+                other.cho = jong_to_cho(self.jong)?;
+                self.jong = 0;
+            }
         }
 
         Ok(())
