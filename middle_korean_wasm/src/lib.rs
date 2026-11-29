@@ -1,5 +1,5 @@
 use middle_korean_translate::{
-    hangul_config::SpeekConfig, hangul_parse::hangul_parse, hangul_tokenize::hangul_tokenize,
+    hangul_config::SpeekConfig, hangul_lexer::hangul_tokenize, hangul_parser::hangul_parse,
 };
 use wasm_bindgen::prelude::*;
 
