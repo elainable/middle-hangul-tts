@@ -4,11 +4,22 @@
         <meta charset="utf-8" />
         <meta name="referrer" content="no-referrer" />
         <title>중세국어 TTS</title>
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
         <style>
             /* 옛한글은 조합(첫가끝)을 지원하는 폰트여야 분리되지 않습니다
                구글 웹폰트 Noto Sans KR 에는 옛한글 자모가 없어서 시스템 폰트를 먼저 쓰고,
-               한글 폰트가 없는 환경에서만 웹폰트를 씁니다 */
+               없으면 jsDelivr 에서 noto-cjk 의 Noto Sans KR 을 받아 씁니다 */
+            @font-face {
+                font-family: 'Noto Sans CJK KR';
+                font-weight: 400;
+                font-display: swap;
+                src: local('Noto Sans CJK KR'), local('NotoSansCJKkr-Regular'), url('https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/SubsetOTF/KR/NotoSansKR-Regular.otf') format('opentype');
+            }
+            @font-face {
+                font-family: 'Noto Sans CJK KR';
+                font-weight: 700;
+                font-display: swap;
+                src: local('Noto Sans CJK KR Bold'), local('NotoSansCJKkr-Bold'), url('https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/SubsetOTF/KR/NotoSansKR-Bold.otf') format('opentype');
+            }
             :root { --hangul-font: 'Noto Sans CJK KR', 'Source Han Sans K', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; }
             body { font-family: var(--hangul-font); max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
             textarea { width: 100%; height: 6rem; font-size: 1.2rem; box-sizing: border-box; }
