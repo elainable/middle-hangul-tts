@@ -39,7 +39,7 @@ pub fn hangul_parse(
                 if config.sori_link
                     && let Some(prev) = results.last_mut()
                 {
-                    speek.from_prev(prev)?;
+                    speek.link_prev(prev)?;
                 }
 
                 results.push(speek);

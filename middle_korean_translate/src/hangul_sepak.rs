@@ -1,8 +1,5 @@
 use crate::{
-    hangul_common::{
-        HANGUL_CHOSEONG_BASE, HANGUL_JONGSEONG_BASE, hangul_middle::HangulMiddle, is_hangul_modern,
-        jong_split, jong_to_cho,
-    },
+    hangul_common::{hangul_middle::HangulMiddle, is_hangul_modern, jong_split, jong_to_cho},
     hangul_tone::HangulTone,
 };
 
@@ -43,7 +40,7 @@ impl From<HangulTone> for HangulSpeek {
 }
 
 impl HangulSpeek {
-    pub fn from_prev(&mut self, prev: &mut Self) -> Result<(), String> {
+    pub fn link_prev(&mut self, prev: &mut Self) -> Result<(), String> {
         if !is_hangul_modern(prev.speek) || !is_hangul_modern(self.speek) {
             return Ok(());
         }
@@ -55,19 +52,17 @@ impl HangulSpeek {
             return Ok(());
         };
 
-        if jong == '\u{11BC}' || curr_middle.cho != '\u{110B}' {
+        if jong == 'ᆼ' || curr_middle.cho != 'ᄋ' {
             return Ok(());
         }
 
-        let jong = jong as u32 - HANGUL_JONGSEONG_BASE + 1;
         let (remain, cho) = match jong_split(jong) {
             Some((remain, cho)) => (Some(remain), cho),
             None => (None, jong_to_cho(jong)?),
         };
 
-        prev_middle.jong =
-            remain.and_then(|remain| char::from_u32(HANGUL_JONGSEONG_BASE - 1 + remain));
-        curr_middle.cho = char::from_u32(HANGUL_CHOSEONG_BASE + cho).unwrap_or_default();
+        prev_middle.jong = remain;
+        curr_middle.cho = cho;
 
         if let Some(modern) = prev_middle.to_modern() {
             prev.speek = modern.to_char();
