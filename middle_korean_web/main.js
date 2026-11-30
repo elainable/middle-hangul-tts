@@ -2,15 +2,17 @@ const { parse } = wasm_bindgen;
 const $ = (id) => document.getElementById(id);
 const [input, output, error] = ["input", "output", "error"].map($);
 
-const LEAD = 0.1; // TTS 앞쪽 무음 (초)
-const TAIL = 0.25; // TTS 뒤쪽 무음 (초)
+const LEAD = 0.12; // TTS 앞쪽 무음 (초)
+const TAIL = 0.2; // TTS 뒤쪽 무음 (초)
 const CHUNK = 80;
 const SMOOTH = 0.35;
 const PREFETCH_DELAY = 500;
-const SPACE = 0.3; // 띄어쓰기 쉼 길이 (글자 1개 대비)
+const SPACE = 0.7; // 띄어쓰기 쉼 길이 (글자 1개 대비)
+const MAX_GAP = 0.3;
 
 // 띄어쓰기는 parse 결과에서 발음이 " " 인 칸으로 따로 들어옵니다
 const isSpace = (c) => c.speek === " ";
+const isPause = (c) => c.speek === ",";
 
 let chars = [];
 let chunks = [];
@@ -32,14 +34,24 @@ function render() {
         .map((c) => `<tr class="${c.tone}${isSpace(c) ? " space" : ""}"><td>${c.spell}</td><td>${c.speek}</td><td>${c.tone}</td><td>${c.pitch.toFixed(2)}</td><td>${c.rate.toFixed(2)}</td></tr>`)
         .join("");
     chunks = [];
-    for (let start = 0; start < chars.length; start += CHUNK) {
-        const items = chars.slice(start, start + CHUNK);
-        const offsets = [];
-        let total = 0;
-        for (const c of items) offsets.push(total), (total += isSpace(c) ? SPACE : 1);
-        const text = items.map((c) => c.speek).join("");
-        chunks.push({ start, items, offsets, total, text });
+    let from = 0;
+    for (let i = 0; i < chars.length; i++) {
+        const c = chars[i];
+        if (isPause(c) || (isSpace(c) && i - from >= CHUNK)) addChunk(from, i), (from = i + 1);
     }
+    addChunk(from, chars.length);
+}
+
+function addChunk(start, end) {
+    while (start < end && isSpace(chars[start])) start++;
+    while (end > start && isSpace(chars[end - 1])) end--;
+    if (start === end) return;
+    const items = chars.slice(start, end);
+    const offsets = [];
+    let total = 0;
+    for (const c of items) offsets.push(total), (total += isSpace(c) ? SPACE : 1);
+    const text = items.map((c) => c.speek).join("");
+    chunks.push({ start, items, offsets, total, text });
 }
 
 function highlight(index = -1) {
@@ -100,7 +112,9 @@ function playChunk(list, n, id, low) {
     const tick = (now) => {
         if (id !== session || a.ended) return;
         if (a.currentTime !== lastTime) (lastTime = a.currentTime), (lastStamp = now);
-        const time = a.paused ? lastTime : lastTime + ((now - lastStamp) / 1000) * a.playbackRate;
+        const running = !a.paused && lastTime > 0 && a.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
+        const gap = running ? Math.min(MAX_GAP, (now - lastStamp) / 1000) : 0;
+        const time = lastTime + gap * a.playbackRate;
         const span = (duration(a) - LEAD - TAIL) / total;
         if (span > 0) {
             const pos = (time - LEAD) / span;
@@ -112,7 +126,8 @@ function playChunk(list, n, id, low) {
                 const t = Math.min(1, Math.max(0, (pos - offsets[index]) / (end - offsets[index])));
                 pitch = low + (c.pitch - low) * t;
             }
-            a.playbackRate += (pitch - a.playbackRate) * SMOOTH;
+            const rate = a.playbackRate + (pitch - a.playbackRate) * SMOOTH;
+            if (Math.abs(rate - a.playbackRate) > 0.005) a.playbackRate = rate;
             highlight(start + index);
         }
         requestAnimationFrame(tick);

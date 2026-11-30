@@ -13,7 +13,12 @@ pub fn hangul_tokenize(input: &str) -> Result<Vec<HangulToken>, String> {
 
     while let Some(ch) = chars.next() {
         match ch {
-            '\n' | '\r' => continue,
+            '\r' => continue,
+            '\n' => {
+                if !matches!(tokens.last(), None | Some(HangulToken::WaitLong)) {
+                    tokens.push(HangulToken::WaitLong);
+                }
+            }
             ' ' => tokens.push(HangulToken::Wait),
             ',' => tokens.push(HangulToken::WaitLong),
             '.' => tokens.push(HangulToken::HangulTone(HangulTone::HIGH)),
