@@ -1,6 +1,9 @@
-#!/bin/sh
+[tools]
+"aqua:wasm-bindgen/wasm-pack" = "latest"
+
+[tasks.build]
+run = '''
 set -e
-cd "$(dirname "$0")"
 pkg=middle_korean_web/pkg
 wasm-pack build middle_korean_wasm --target no-modules --no-typescript --no-pack --out-dir "$PWD/$pkg"
 {
@@ -9,3 +12,4 @@ wasm-pack build middle_korean_wasm --target no-modules --no-typescript --no-pack
     base64 < "$pkg/middle_korean_wasm_bg.wasm" | tr -d '\n'
     printf '"), (c) => c.charCodeAt(0)) });\n'
 } > "$pkg/bundle.js"
+'''
