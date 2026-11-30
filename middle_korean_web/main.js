@@ -1,6 +1,6 @@
 const { parse } = wasm_bindgen;
 const $ = (id) => document.getElementById(id);
-const [input, output, error] = ["input", "output", "error"].map($);
+const [input, output, error, view] = ["input", "output", "error", "view"].map($);
 
 const LEAD = 0.12; // TTS 앞쪽 무음 (초)
 const TAIL = 0.2; // TTS 뒤쪽 무음 (초)
@@ -19,7 +19,7 @@ let chunks = [];
 let cache = new Map();
 let session = 0;
 let audio = null;
-let lit = null;
+let lit = -1;
 let prefetchTimer = 0;
 
 function render() {
@@ -33,6 +33,7 @@ function render() {
     output.innerHTML = chars
         .map((c) => `<tr class="${c.tone}${isSpace(c) ? " space" : ""}"><td>${c.spell}</td><td>${c.speek}</td><td>${c.tone}</td><td>${c.pitch.toFixed(2)}</td><td>${c.rate.toFixed(2)}</td></tr>`)
         .join("");
+    view.innerHTML = chars.map((c) => `<span class="${c.tone}${isSpace(c) || isPause(c) ? "" : " syl"}">${c.spell}</span>`).join("");
     chunks = [];
     let from = 0;
     for (let i = 0; i < chars.length; i++) {
@@ -55,11 +56,14 @@ function addChunk(start, end) {
 }
 
 function highlight(index = -1) {
-    const row = output.rows[index] ?? null;
-    if (row === lit) return;
-    lit?.classList.remove("playing");
-    row?.classList.add("playing");
-    lit = row;
+    if (index === lit) return;
+    output.rows[lit]?.classList.remove("playing");
+    view.children[lit]?.classList.remove("playing");
+    const mark = view.children[index];
+    output.rows[index]?.classList.add("playing");
+    mark?.classList.add("playing");
+    mark?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    lit = index;
 }
 
 function load(text) {
