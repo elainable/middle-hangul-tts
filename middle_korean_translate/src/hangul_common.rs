@@ -160,8 +160,18 @@ pub fn compat_to_choseong(ch: char) -> Option<char> {
         'ㅎ' => '\u{1112}',
         '\u{3178}' => '\u{112B}', // ㅸ (가벼운비읍)
         '\u{317F}' => '\u{1140}', // ㅿ (반치음)
+        '\u{3180}' => '\u{1147}', // ㆀ (쌍이응)
         '\u{3181}' => '\u{114C}', // ㆁ (옛이응)
         '\u{3186}' => '\u{1159}', // ㆆ (여린히읗)
+        _ => return None,
+    })
+}
+
+pub fn compat_to_jungseong(ch: char) -> Option<char> {
+    Some(match ch {
+        'ㅏ'..='ㅣ' => char::from_u32(ch as u32 - 'ㅏ' as u32 + HANGUL_MODERN_JUNG_BASE)?,
+        '\u{318D}' => '\u{119E}', // ㆍ (아래아)
+        '\u{318E}' => '\u{11A1}', // ㆎ (아래아+ㅣ)
         _ => return None,
     })
 }

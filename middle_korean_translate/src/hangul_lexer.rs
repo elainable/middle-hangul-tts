@@ -1,7 +1,7 @@
 use crate::{
     hangul_common::{
-        compat_to_choseong, hangul_middle::HangulMiddle, is_choseong, is_compat_jamo,
-        is_hangul_modern, is_jongseong, is_jungseong,
+        compat_to_choseong, compat_to_jungseong, hangul_middle::HangulMiddle, is_choseong,
+        is_compat_jamo, is_hangul_modern, is_jongseong, is_jungseong,
     },
     hangul_token::HangulToken,
     hangul_tone::HangulTone,
@@ -38,7 +38,10 @@ pub fn hangul_tokenize(input: &str) -> Result<Vec<HangulToken>, String> {
                     })?
                 };
 
-                let Some(jung) = chars.next_if(|&c| is_jungseong(c)) else {
+                let Some(jung) = chars
+                    .next_if(|&c| is_jungseong(c) || compat_to_jungseong(c).is_some())
+                    .map(|c| compat_to_jungseong(c).unwrap_or(c))
+                else {
                     return Err(format!(
                         "중성을 예상하였지만 다른문자 '{}' 이 입력되었습니다",
                         chars.peek().unwrap_or(&'\0')
