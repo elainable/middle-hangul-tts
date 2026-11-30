@@ -55,12 +55,12 @@ function load(text) {
         const a = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-ob&q=${encodeURIComponent(text)}`);
         a.preload = "auto";
         a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false;
-        const p = new Promise((resolve, reject) => {
+        a.ready = new Promise((resolve, reject) => {
             a.addEventListener("canplaythrough", () => resolve(a), { once: true });
             a.addEventListener("error", () => (cache.delete(text), reject(new Error("TTS 로드 실패"))), { once: true });
         });
-        p.catch(() => {});
-        cache.set(text, p);
+        a.ready.catch(() => {});
+        cache.set(text, a);
     }
     return cache.get(text);
 }
@@ -91,7 +91,9 @@ function playChunk(list, n, id, low) {
     a.currentTime = 0;
     a.playbackRate = items[0].pitch;
     a.onended = () => playChunk(list, n + 1, id, low);
-    a.play();
+    a.play().catch((e) => {
+        if (id === session) error.textContent = `재생 실패: ${e.message}`;
+    });
 
     // currentTime은 브라우저에 따라 띄엄띄엄 갱신되므로 갱신 사이를 시계로 보간
     let lastTime = -1, lastStamp = 0, index = 0;
@@ -123,8 +125,13 @@ async function speak() {
     const id = session;
     if (!chars.length) return;
     const low = Math.min(...chars.map((c) => c.pitch));
+    const list = chunks.map((c) => ({ ...c, a: load(c.text) }));
+    for (const { a } of list) {
+        a.play().catch(() => {});
+        a.pause();
+    }
     try {
-        const list = await Promise.all(chunks.map(async (c) => ({ ...c, a: await load(c.text) })));
+        await Promise.all(list.map((c) => c.a.ready));
         playChunk(list, 0, id, low);
     } catch (e) {
         if (id === session) error.textContent = e.message;
