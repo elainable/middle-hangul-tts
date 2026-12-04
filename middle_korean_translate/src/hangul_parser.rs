@@ -1,5 +1,5 @@
 use crate::{
-    hangul_config::SpeekConfig, hangul_sepak::HangulSpeek, hangul_token::HangulToken,
+    hangul_config::SpeekConfig, hangul_speak::HangulSpeek, hangul_token::HangulToken,
     hangul_tone::HangulTone,
 };
 
