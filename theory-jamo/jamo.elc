@@ -1,0 +1,27 @@
+#header "jamo.h"
+#include elcl::{String, Utf8, Maybe, Buf, HashMap, Show}
+#include "./jamo_split.elc"
+#include "./jamo_fusion.elc"
+#include "./jamo_kind.elc"
+#include "./jamo_compat.elc"
+#include "./jamo_show.elc"
+
+#macro MODERN_FIRST Utf8::code("가")
+#macro MODERN_LAST  Utf8::code("힣")
+
+#macro INITIAL_FIRST Utf8::code("ᄀ")
+#macro INITIAL_LAST  Utf8::code("ᄒ")
+#macro MEDIAL_FIRST  Utf8::code("ᅡ")
+#macro MEDIAL_LAST   Utf8::code("ᅵ")
+#macro FINAL_FIRST   Utf8::code("ᆨ")
+#macro FINAL_LAST    Utf8::code("ᇂ")
+
+#macro MEDIAL_COUNT 21
+#macro FINAL_COUNT  28
+
+struct Jamo
+{
+    Utf8Code        initial;
+    Utf8Code        medial;
+    Maybe<Utf8Code> final;
+}

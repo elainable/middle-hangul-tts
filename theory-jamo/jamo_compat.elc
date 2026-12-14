@@ -1,0 +1,70 @@
+#module "./jamo.elc"
+
+static func compat(HashMap<Utf8Code, Utf8Code>* map, char* from, char* to)
+{
+    HashMap::set(map, Utf8::code(from), Utf8::code(to));
+}
+
+static func compat_table() -> HashMap<Utf8Code, Utf8Code>
+{
+    HashMap<Utf8Code, Utf8Code> map = HashMap<Utf8Code, Utf8Code> {};
+
+    compat(&map, "ㄱ", "ᄀ");
+    compat(&map, "ㄲ", "ᄁ");
+    compat(&map, "ㄴ", "ᄂ");
+    compat(&map, "ㄷ", "ᄃ");
+    compat(&map, "ㄸ", "ᄄ");
+    compat(&map, "ㄹ", "ᄅ");
+    compat(&map, "ㅁ", "ᄆ");
+    compat(&map, "ㅂ", "ᄇ");
+    compat(&map, "ㅃ", "ᄈ");
+    compat(&map, "ㅅ", "ᄉ");
+    compat(&map, "ㅆ", "ᄊ");
+    compat(&map, "ㅇ", "ᄋ");
+    compat(&map, "ㅈ", "ᄌ");
+    compat(&map, "ㅉ", "ᄍ");
+    compat(&map, "ㅊ", "ᄎ");
+    compat(&map, "ㅋ", "ᄏ");
+    compat(&map, "ㅌ", "ᄐ");
+    compat(&map, "ㅍ", "ᄑ");
+    compat(&map, "ㅎ", "ᄒ");
+    compat(&map, "ㅸ", "ᄫ");
+    compat(&map, "ㅿ", "ᅀ");
+    compat(&map, "ㆀ", "ᅇ");
+    compat(&map, "ㆁ", "ᅌ");
+    compat(&map, "ㆆ", "ᅙ");
+
+    return map;
+}
+
+static HashMap<Utf8Code, Utf8Code> compats;
+
+func Jamo::compat_initial(Utf8Code c) -> Maybe<Utf8Code>
+{
+    if (compats.heads.len == 0)
+    {
+        compats = compat_table();
+    }
+
+    return HashMap::get(&compats, c);
+}
+
+func Jamo::compat_medial(Utf8Code c) -> Maybe<Utf8Code>
+{
+    if (c >= Utf8::code("ㅏ") && c <= Utf8::code("ㅣ"))
+    {
+        return Maybe::just(c - Utf8::code("ㅏ") + Utf8::code("ᅡ"));
+    }
+
+    if (c == Utf8::code("ㆍ"))
+    {
+        return Maybe::just $ Utf8::code $ "ᆞ";
+    }
+
+    if (c == Utf8::code("ㆎ"))
+    {
+        return Maybe::just $ Utf8::code $ "ᆡ";
+    }
+
+    return Maybe::nothing();
+}

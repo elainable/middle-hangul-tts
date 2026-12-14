@@ -1,0 +1,21 @@
+#module "./jamo.elc"
+
+func Jamo::is_initial(Utf8Code c) -> int
+{
+    return c >= Utf8::code("ᄀ") && c <= Utf8::code("ᅞ");
+}
+
+func Jamo::is_medial(Utf8Code c) -> int
+{
+    return c >= Utf8::code("ᅡ") && c <= Utf8::code("ᆧ");
+}
+
+func Jamo::is_final(Utf8Code c) -> int
+{
+    return c >= Utf8::code("ᆨ") && c <= Utf8::code("ᇿ");
+}
+
+func Jamo::is_compat(Utf8Code c) -> int
+{
+    return c >= Utf8::code("ㄱ") && c <= Utf8::code("ㆎ");
+}

@@ -1,0 +1,35 @@
+#header "parser.h"
+#include elcl::{String, Utf8, Stream, Maybe, Result, Buf, Dynarr, Show}
+#include "../theory-jamo/jamo.elc"
+#include "./parser_stream.elc"
+#include "./parser_tone.elc"
+#include "./parser_jamo.elc"
+#include "./parser_token.elc"
+
+struct Parser
+{
+    String  source;
+    int     offset;
+}
+
+enum Tone
+{
+    Low,
+    High,
+    Long,
+}
+
+struct Token
+{
+    String      text;
+    Tone        tone;
+    Maybe<Jamo> jamo;
+}
+
+func Parser::new(String source) -> Parser
+{
+    return Parser {
+        .source = source,
+        .offset = 0,
+    };
+}

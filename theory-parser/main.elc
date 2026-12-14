@@ -1,0 +1,26 @@
+#header "main.h"
+#include <stdio.h>
+#include elcl::{Maybe, Show}
+#include "./parser.elc"
+
+func main() -> int
+{
+    puts("[Init] Hello, GOSW!");
+    puts("[Init] this code is written in elc, by elainable (yaeju1205 lab)");
+    puts("[Init] 이 코드는 elc (제가 직접 만든 프로그래밍 언어) 로 작성되었습니다");
+
+    Parser::each("나.랏:말:ᄊᆞ.미,\n듀ᇰ.귁.에 달.아,\n.날.로 .ᄡᅮ.메 뼌ᅙᅡᆫ.킈 ᄒᆞ.고.져", func (Token token)
+    {
+        if (!Maybe::has(token.jamo))
+        {
+            return;
+        }
+
+        Show::print(token);
+        printf("  ");
+        Show::print(token.tone);
+        puts("");
+    });
+
+    return 0;
+}

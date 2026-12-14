@@ -1,0 +1,88 @@
+#module "./speak.elc"
+
+func Speak::sounds(char* source) -> Result<Dynarr<Sound>, String>
+{
+    Dynarr<Token>   tokens = Parser::tokens(source)?;
+    Dynarr<Sound>   sounds = Dynarr<Sound> {};
+
+    defer Dynarr::free(&tokens);
+
+    for (int i = 0; i < tokens.len; i++)
+    {
+        Dynarr::push(&sounds, Speak::sound(tokens.data[i])?);
+    }
+
+    for (int i = 1; i < sounds.len; i++)
+    {
+        Speak::link(&sounds.data[i - 1], &sounds.data[i]);
+    }
+
+    return Result::success(sounds);
+}
+
+func Speak::sound(Token token) -> Result<Sound, String>
+{
+    Sound sound = Sound {
+        .token = token,
+        .jamo = Maybe::nothing(),
+        .pitch = 1.0,
+        .rate = 1.0,
+    };
+
+    if (token.tone == Tone::High)
+    {
+        sound.pitch = 1.05;
+        sound.rate = 1.1;
+    }
+
+    if (token.tone == Tone::Long)
+    {
+        sound.pitch = 1.02;
+        sound.rate = 0.9;
+    }
+
+    if (Jamo jamo ?= token.jamo)
+    {
+        sound.jamo = Maybe::just(Speak::modern(jamo)?);
+    }
+
+    return Result::success(sound);
+}
+
+static func Speak::modern(Jamo jamo) -> Result<Jamo, String>
+{
+    Jamo modern = Translate::jamo(jamo);
+
+    if (!Maybe::has(Jamo::fusion(modern)))
+    {
+        String spell = Jamo::spell(jamo);
+
+        return Result::fail(String::format("'%.*s' 를 현대한글로 바꾸는 설정이 없습니다", spell.len, spell.data));
+    }
+
+    return Result::success(modern);
+}
+
+func Speak::syllable(Sound sound) -> Maybe<Utf8Code>
+{
+    return Jamo::fusion $ sound.jamo?;
+}
+
+func Speak::text(Dynarr<Sound> sounds) -> String
+{
+    Buf out = Buf {};
+
+    for (int i = 0; i < sounds.len; i++)
+    {
+        if (Utf8Code syllable ?= Speak::syllable(sounds.data[i]))
+        {
+            Buf::add(&out, Utf8::encode(syllable));
+        }
+        else
+        {
+            Buf::add_str(&out, sounds.data[i].token.text);
+        }
+    }
+
+    return Buf::text(out);
+}

@@ -1,0 +1,18 @@
+#module "./parser.elc"
+
+impl Stream for Parser::next(Parser* self) -> Maybe<Utf8Code>
+{
+    String      rest = String::sub(self.source, self.offset, self.source.len);
+    Utf8Code    c = Stream::next(&rest)?;
+
+    self.offset = self.source.len - rest.len;
+
+    return Maybe::just(c);
+}
+
+impl Stream for Parser::peek(Parser* self) -> Maybe<Utf8Code>
+{
+    String rest = String::sub(self.source, self.offset, self.source.len);
+
+    return Stream::peek(&rest);
+}

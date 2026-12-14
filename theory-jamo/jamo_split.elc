@@ -1,0 +1,20 @@
+#module "./jamo.elc"
+
+func Jamo::split(Utf8Code syllable) -> Maybe<Jamo>
+{
+    if (syllable < MODERN_FIRST || syllable > MODERN_LAST)
+    {
+        return Maybe::nothing();
+    }
+
+    int index = syllable - MODERN_FIRST;
+    int initial = index / (MEDIAL_COUNT * FINAL_COUNT);
+    int medial = index / FINAL_COUNT % MEDIAL_COUNT;
+    int final = index % FINAL_COUNT;
+
+    return Maybe::just(Jamo {
+        .initial = INITIAL_FIRST + initial,
+        .medial = MEDIAL_FIRST + medial,
+        .final = final ? Maybe::just(FINAL_FIRST + final - 1) : Maybe::nothing(),
+    });
+}

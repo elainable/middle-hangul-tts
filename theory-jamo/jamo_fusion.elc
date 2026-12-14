@@ -1,0 +1,31 @@
+#module "./jamo.elc"
+
+func Jamo::fusion(Jamo jamo) -> Maybe<Utf8Code>
+{
+    if (jamo.initial < INITIAL_FIRST || jamo.initial > INITIAL_LAST)
+    {
+        return Maybe::nothing();
+    }
+
+    if (jamo.medial < MEDIAL_FIRST || jamo.medial > MEDIAL_LAST)
+    {
+        return Maybe::nothing();
+    }
+
+    int final = 0;
+
+    if (Utf8Code code ?= jamo.final)
+    {
+        if (code < FINAL_FIRST || code > FINAL_LAST)
+        {
+            return Maybe::nothing();
+        }
+
+        final = code - FINAL_FIRST + 1;
+    }
+
+    int initial = jamo.initial - INITIAL_FIRST;
+    int medial = jamo.medial - MEDIAL_FIRST;
+
+    return Maybe::just(MODERN_FIRST + (initial * MEDIAL_COUNT + medial) * FINAL_COUNT + final);
+}

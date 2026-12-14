@@ -1,0 +1,5 @@
+#header "translate.h"
+#include elcl::{Utf8, Maybe, HashMap}
+#include "../theory-parser/parser.elc"
+#include "./translate_rule.elc"
+#include "./translate_jamo.elc"

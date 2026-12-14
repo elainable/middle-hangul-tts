@@ -1,0 +1,75 @@
+#module "./parser.elc"
+
+func Parser::take(Parser* self, func(Utf8Code) -> int is) -> Maybe<Utf8Code>
+{
+    Utf8Code c = Stream::peek(self)?;
+
+    if (!is(c))
+    {
+        return Maybe::nothing();
+    }
+
+    Stream::next(self);
+
+    return Maybe::just(c);
+}
+
+func Parser::jamo(Parser* self, Utf8Code first) -> Result<Jamo, String>
+{
+    if (Jamo syllable ?= Jamo::split(first))
+    {
+        if (!Maybe::has(syllable.final))
+        {
+            syllable.final = Parser::take(self, Jamo::is_final);
+        }
+
+        return Result::success(syllable);
+    }
+
+    if (!Jamo::is_initial(first) && !Jamo::is_compat(first))
+    {
+        return Result::fail(String::format("중세국어 문자를 예상하였지만 다른문자 '%s' 가 입력되었습니다", Utf8::encode(first)));
+    }
+
+    return Result::success(Jamo {
+        .initial = Parser::initial(first)?,
+        .medial = Parser::medial(self)?,
+        .final = Parser::take(self, Jamo::is_final),
+    });
+}
+
+static func Parser::initial(Utf8Code c) -> Result<Utf8Code, String>
+{
+    if (Jamo::is_initial(c))
+    {
+        return Result::success(c);
+    }
+
+    if (Utf8Code initial ?= Jamo::compat_initial(c))
+    {
+        return Result::success(initial);
+    }
+
+    return Result::fail(String::format("초성으로 쓸 수 없는 자모 '%s' 가 입력되었습니다", Utf8::encode(c)));
+}
+
+static func Parser::medial(Parser* self) -> Result<Utf8Code, String>
+{
+    Utf8Code c = Maybe::or(Stream::peek(self), 0);
+
+    if (Jamo::is_medial(c))
+    {
+        Stream::next(self);
+
+        return Result::success(c);
+    }
+
+    if (Utf8Code medial ?= Jamo::compat_medial(c))
+    {
+        Stream::next(self);
+
+        return Result::success(medial);
+    }
+
+    return Result::fail(String::format("중성을 예상하였지만 다른문자 '%s' 이 입력되었습니다", Utf8::encode(c)));
+}

@@ -1,0 +1,88 @@
+#module "./speak.elc"
+
+static func link(HashMap<Utf8Code, Utf8Code>* map, char* final, char* to)
+{
+    HashMap::set(map, Utf8::code(final), Utf8::code(to));
+}
+
+static HashMap<Utf8Code, Utf8Code> onsets;
+static HashMap<Utf8Code, Utf8Code> remains;
+
+static func link_tables()
+{
+    link(&onsets, "ᆨ", "ᄀ");
+    link(&onsets, "ᆩ", "ᄁ");
+    link(&onsets, "ᆫ", "ᄂ");
+    link(&onsets, "ᆮ", "ᄃ");
+    link(&onsets, "ᆯ", "ᄅ");
+    link(&onsets, "ᆷ", "ᄆ");
+    link(&onsets, "ᆸ", "ᄇ");
+    link(&onsets, "ᆺ", "ᄉ");
+    link(&onsets, "ᆻ", "ᄊ");
+    link(&onsets, "ᆽ", "ᄌ");
+    link(&onsets, "ᆾ", "ᄎ");
+    link(&onsets, "ᆿ", "ᄏ");
+    link(&onsets, "ᇀ", "ᄐ");
+    link(&onsets, "ᇁ", "ᄑ");
+    link(&onsets, "ᇂ", "ᄒ");
+
+    link(&onsets, "ᆪ", "ᄉ");
+    link(&onsets, "ᆬ", "ᄌ");
+    link(&onsets, "ᆭ", "ᄒ");
+    link(&onsets, "ᆰ", "ᄀ");
+    link(&onsets, "ᆱ", "ᄆ");
+    link(&onsets, "ᆲ", "ᄇ");
+    link(&onsets, "ᆳ", "ᄉ");
+    link(&onsets, "ᆴ", "ᄐ");
+    link(&onsets, "ᆵ", "ᄑ");
+    link(&onsets, "ᆶ", "ᄒ");
+    link(&onsets, "ᆹ", "ᄉ");
+
+    link(&remains, "ᆪ", "ᆨ");
+    link(&remains, "ᆬ", "ᆫ");
+    link(&remains, "ᆭ", "ᆫ");
+    link(&remains, "ᆰ", "ᆯ");
+    link(&remains, "ᆱ", "ᆯ");
+    link(&remains, "ᆲ", "ᆯ");
+    link(&remains, "ᆳ", "ᆯ");
+    link(&remains, "ᆴ", "ᆯ");
+    link(&remains, "ᆵ", "ᆯ");
+    link(&remains, "ᆶ", "ᆯ");
+    link(&remains, "ᆹ", "ᆸ");
+}
+
+func Speak::onset(Utf8Code final) -> Maybe<Utf8Code>
+{
+    if (onsets.heads.len == 0)
+    {
+        link_tables();
+    }
+
+    return HashMap::get(&onsets, final);
+}
+
+func Speak::remain(Utf8Code final) -> Maybe<Utf8Code>
+{
+    if (remains.heads.len == 0)
+    {
+        link_tables();
+    }
+
+    return HashMap::get(&remains, final);
+}
+
+func Speak::link(Sound* prev, Sound* next)
+{
+    if (!Maybe::has(prev.jamo) || !Maybe::has(next.jamo) || next.jamo.value.initial != Utf8::code("ᄋ"))
+    {
+        return;
+    }
+
+    Maybe<Utf8Code> final = prev.jamo.value.final;
+
+    if (Utf8Code initial ?= Maybe::then(final, Speak::onset))
+    {
+        next.jamo.value.initial = initial;
+        prev.jamo.value.final = Maybe::then(final, Speak::remain);
+    }
+}

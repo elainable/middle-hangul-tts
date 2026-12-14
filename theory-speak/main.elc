@@ -1,0 +1,64 @@
+#header "main.h"
+#include <stdio.h>
+#include elcl::{String, Utf8, Maybe, Result, Dynarr, Show}
+#include "./speak.elc"
+
+func print_sound(Sound sound)
+{
+    Show::print(sound.token);
+    printf(" -> ");
+
+    if (Utf8Code syllable ?= Speak::syllable(sound))
+    {
+        printf("%s", Utf8::encode(syllable));
+    }
+    else
+    {
+        printf("현대 한글 글자 목록에 없음");
+    }
+
+    printf("  ");
+    Show::print(sound.token.tone);
+    printf("  pitch %.2f  rate %.2f\n", sound.pitch, sound.rate);
+}
+
+func run(char* source)
+{
+    printf("\n[중세] %s\n", source);
+
+    Result<Dynarr<Sound>, String> result = Speak::sounds(source);
+
+    if (Result::is_fail(result))
+    {
+        printf("[에러] %.*s\n", result.error.len, result.error.data);
+
+        return;
+    }
+
+    Dynarr<Sound> sounds = result.value;
+
+    for (int i = 0; i < sounds.len; i++)
+    {
+        if (Maybe::has(sounds.data[i].jamo))
+        {
+            print_sound(sounds.data[i]);
+        }
+    }
+
+    String text = Speak::text(sounds);
+
+    printf("[발음] %.*s\n", text.len, text.data);
+}
+
+func main() -> int
+{
+    puts("[Init] Hello, GOSW!");
+    puts("[Init] this code is written in elc, by elainable (yaeju1205 lab)");
+    puts("[Init] 이 코드는 elc (제가 직접 만든 프로그래밍 언어) 로 작성되었습니다");
+
+    run("듀ᇰ.귁.에 달.아,");
+    run(":사ᄅᆞᆷ:마.다 :ᄒᆡ.ᅇᅧ, :수.ᄫᅵ 니.겨,");
+    run("ᄢᅳᆷ");
+
+    return 0;
+}

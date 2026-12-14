@@ -1,0 +1,84 @@
+#header "pkg.h"
+#include elcl::{String, Utf8, Maybe, Result, Buf, Dynarr}
+#include "../theory-speak/speak.elc"
+
+func parse(char* input) -> char*
+{
+    Result<Dynarr<Sound>, String>   result = Speak::sounds(input);
+    Buf                             out = Buf {};
+
+    if (Result::is_fail(result))
+    {
+        Buf::add(&out, "{ \"error\": ");
+        Buf::add_json(&out, result.error);
+        Buf::add(&out, " }");
+
+        return Buf::text(out).data;
+    }
+
+    Dynarr<Sound> sounds = result.value;
+
+    defer Dynarr::free(&sounds);
+
+    Buf::add(&out, "[");
+
+    for (int i = 0; i < sounds.len; i++)
+    {
+        if (i > 0)
+        {
+            Buf::add(&out, ", ");
+        }
+
+        add_sound(&out, sounds.data[i]);
+    }
+
+    Buf::add(&out, "]");
+
+    return Buf::text(out).data;
+}
+
+static func add_sound(Buf* out, Sound sound)
+{
+    Buf::add(out, "{ \"spell\": ");
+    Buf::add_json(out, spell(sound));
+    Buf::add(out, ", \"speek\": ");
+    Buf::add_json(out, speek(sound));
+    Buf::addf(out, ", \"tone\": \"%s\"", tone_name(sound.token.tone));
+    Buf::addf(out, ", \"pitch\": %g", sound.pitch);
+    Buf::addf(out, ", \"rate\": %g }", sound.rate);
+}
+
+static func spell(Sound sound) -> String
+{
+    if (Jamo jamo ?= sound.token.jamo)
+    {
+        return Jamo::spell(jamo);
+    }
+
+    return sound.token.text;
+}
+
+static func speek(Sound sound) -> String
+{
+    if (Utf8Code syllable ?= Speak::syllable(sound))
+    {
+        return String::from_c $ Utf8::encode $ syllable;
+    }
+
+    return sound.token.text;
+}
+
+static func tone_name(Tone tone) -> char*
+{
+    if (tone == Tone::High)
+    {
+        return "HIGH";
+    }
+
+    if (tone == Tone::Long)
+    {
+        return "LONG";
+    }
+
+    return "LOW";
+}

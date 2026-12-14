@@ -1,0 +1,33 @@
+#module "./jamo.elc"
+
+impl Show for Jamo::show(Jamo self, Buf* out)
+{
+    Buf::addf(out, "%s + %s", Utf8::encode(self.initial), Utf8::encode(self.medial));
+
+    if (Utf8Code final ?= self.final)
+    {
+        Buf::addf(out, " + %s", Utf8::encode(final));
+    }
+}
+
+func Jamo::spell(Jamo jamo) -> String
+{
+    Buf out = Buf {};
+
+    if (Utf8Code syllable ?= Jamo::fusion(jamo))
+    {
+        Buf::add(&out, Utf8::encode(syllable));
+
+        return Buf::text(out);
+    }
+
+    Buf::add(&out, Utf8::encode(jamo.initial));
+    Buf::add(&out, Utf8::encode(jamo.medial));
+
+    if (Utf8Code final ?= jamo.final)
+    {
+        Buf::add(&out, Utf8::encode(final));
+    }
+
+    return Buf::text(out);
+}

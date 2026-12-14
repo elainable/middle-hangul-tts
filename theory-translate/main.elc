@@ -1,0 +1,81 @@
+#header "main.h"
+#include <stdio.h>
+#include elcl::{Utf8, Maybe, Show}
+#include "./translate.elc"
+
+func print_rule(Utf8Code c)
+{
+    if (Utf8Code to ?= Translate::rule(c))
+    {
+        printf("  (%s -> %s)", Utf8::encode(c), Utf8::encode(to));
+    }
+    else if (Translate::drops(c))
+    {
+        printf("  (%s -> 탈락)", Utf8::encode(c));
+    }
+}
+
+func explain(Token token)
+{
+    if (Jamo old ?= Translate::changed(token))
+    {
+        Show::print(token);
+        printf(" -> ");
+        Show::print(old);
+        printf(" -> ");
+        Show::print $ Translate::jamo $ old;
+        printf(" -> ");
+
+        if (Utf8Code syllable ?= Translate::modern(token))
+        {
+            printf("%s", Utf8::encode(syllable));
+        }
+        else
+        {
+            printf("현대 한글 글자 목록에 없음");
+        }
+
+        print_rule(old.initial);
+        print_rule(old.medial);
+
+        if (Utf8Code final ?= old.final)
+        {
+            print_rule(final);
+        }
+
+        puts("");
+    }
+}
+
+func run(char* source)
+{
+    printf("\n[중세] %s\n", source);
+    Parser::each(source, explain);
+
+    printf("[현대] ");
+    Parser::each(source, func (Token token)
+    {
+        if (Utf8Code syllable ?= Translate::modern(token))
+        {
+            printf("%s", Utf8::encode(syllable));
+        }
+        else
+        {
+            Show::print(token);
+        }
+    });
+
+    puts("");
+}
+
+func main() -> int
+{
+    puts("[Init] Hello, GOSW!");
+    puts("[Init] this code is written in elc, by elainable (yaeju1205 lab)");
+    puts("[Init] 이 코드는 elc (제가 직접 만든 프로그래밍 언어) 로 작성되었습니다");
+
+    run(":사ᄅᆞᆷ:마.다 :ᄒᆡ.ᅇᅧ, :수.ᄫᅵ 니.겨,");
+    run(".날.로 .ᄡᅮ.메 뼌ᅙᅡᆫ.킈 ᄒᆞ.고.져 ᄒᆞᇙ ᄯᆞᄅᆞ.미.니.라.");
+
+    return 0;
+}

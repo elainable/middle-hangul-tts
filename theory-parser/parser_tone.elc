@@ -1,0 +1,32 @@
+#module "./parser.elc"
+
+func Parser::tone(Utf8Code c) -> Maybe<Tone>
+{
+    if (c == Utf8::code("."))
+    {
+        return Maybe::just(Tone::High);
+    }
+
+    if (c == Utf8::code(":"))
+    {
+        return Maybe::just(Tone::Long);
+    }
+
+    return Maybe::nothing();
+}
+
+impl Show for Tone::show(Tone self, Buf* out)
+{
+    if (self == Tone::High)
+    {
+        Buf::add(out, "높게");
+    }
+    else if (self == Tone::Long)
+    {
+        Buf::add(out, "길게");
+    }
+    else
+    {
+        Buf::add(out, "낮게");
+    }
+}

@@ -1,0 +1,50 @@
+#header "main.h"
+#include <stdio.h>
+#include elcl::{String, Stream, Utf8, Maybe, Show}
+#include "./jamo.elc"
+
+func fusion(Jamo jamo)
+{
+    Show::print(jamo);
+
+    if (Utf8Code syllable ?= Jamo::fusion(jamo))
+    {
+        printf(" -> %s\n", Utf8::encode(syllable));
+    }
+    else
+    {
+        puts(" -> 현대 한글 글자 목록에 없음");
+    }
+}
+
+func show(String* text) -> Maybe<Utf8Code>
+{
+    Utf8Code syllable = Stream::next(text)?;
+
+    printf("%s -> ", Utf8::encode(syllable));
+    fusion(Jamo::split(syllable)?);
+
+    return Maybe::just(syllable);
+}
+
+func main() -> int
+{
+    puts("[Init] Hello, GOSW!");
+    puts("[Init] this code is written in elc, by elainable (yaeju1205 lab)");
+    puts("[Init] 이 코드는 elc (제가 직접 만든 프로그래밍 언어) 로 작성되었습니다");
+
+    String text = String::from_c("한글");
+
+    while (Stream::more(&text))
+    {
+        show(&text);
+    }
+
+    fusion(Jamo {
+        .initial = Utf8::code("ᄉ"),
+        .medial = Utf8::code("ᆞ"),
+        .final = Maybe::nothing(),
+    });
+
+    return 0;
+}

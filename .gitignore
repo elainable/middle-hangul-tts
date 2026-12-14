@@ -1,2 +1,2 @@
-/target
-/middle_korean_web/pkg
+impl-pkg/pkg.c
+impl-web/pkg.js

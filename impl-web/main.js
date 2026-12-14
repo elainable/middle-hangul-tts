@@ -1,4 +1,10 @@
-const { parse } = wasm_bindgen;
+function parse(text) {
+    const ptr = Module.ccall("parse", "number", ["string"], [text]);
+    const result = JSON.parse(Module.UTF8ToString(ptr));
+    Module._free(ptr);
+    if (result.error) throw new Error(result.error);
+    return result;
+}
 const $ = (id) => document.getElementById(id);
 const [input, output, error, view] = ["input", "output", "error", "view"].map($);
 

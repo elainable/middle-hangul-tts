@@ -1,0 +1,79 @@
+#module "./parser.elc"
+
+func Parser::tokens(char* source) -> Result<Dynarr<Token>, String>
+{
+    Parser          parser = Parser::new $ String::from_c $ source;
+    Dynarr<Token>   tokens = Dynarr<Token> {};
+    Tone            tone = Tone::Low;
+
+    while (Stream::more(&parser))
+    {
+        int         start = parser.offset;
+        Utf8Code    c = Maybe::or(Stream::next(&parser), 0);
+
+        if (Tone mark ?= Parser::tone(c))
+        {
+            tone = mark;
+        }
+        else if (c == Utf8::code(" "))
+        {
+            Dynarr::push(&tokens, Parser::pause(" "));
+        }
+        else if (c == Utf8::code(","))
+        {
+            Dynarr::push(&tokens, Parser::pause(","));
+        }
+        else if (c == Utf8::code("\n"))
+        {
+            Parser::line(&tokens);
+        }
+        else if (c != Utf8::code("\r"))
+        {
+            Jamo jamo = Parser::jamo(&parser, c)?;
+
+            Dynarr::push(&tokens, Token {
+                .text = String::sub(parser.source, start, parser.offset),
+                .tone = tone,
+                .jamo = Maybe::just(jamo),
+            });
+            tone = Tone::Low;
+        }
+    }
+
+    return Result::success(tokens);
+}
+
+static func Parser::pause(char* text) -> Token
+{
+    return Token {
+        .text = String::from_c(text),
+        .tone = Tone::Low,
+        .jamo = Maybe::nothing(),
+    };
+}
+
+static func Parser::line(Dynarr<Token>* tokens)
+{
+    if (Token last ?= Dynarr::last(tokens))
+    {
+        if (!String::is(last.text, ","))
+        {
+            Dynarr::push(tokens, Parser::pause(","));
+        }
+    }
+}
+
+func Parser::each(char* source, func(Token) f)
+{
+    Dynarr<Token> tokens = Result::or(Parser::tokens(source), Dynarr<Token> {});
+
+    for (int i = 0; i < tokens.len; i++)
+    {
+        f(tokens.data[i]);
+    }
+}
+
+impl Show for Token::show(Token self, Buf* out)
+{
+    Buf::add_str(out, self.text);
+}

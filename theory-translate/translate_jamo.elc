@@ -1,0 +1,37 @@
+#module "./translate.elc"
+
+static func changes(Utf8Code c) -> int
+{
+    return Maybe::has(Translate::rule(c)) || Translate::drops(c);
+}
+
+func Translate::jamo(Jamo jamo) -> Jamo
+{
+    return Jamo {
+        .initial = Translate::code(jamo.initial),
+        .medial = Translate::code(jamo.medial),
+        .final = Maybe::then(jamo.final, Translate::final),
+    };
+}
+
+func Translate::changed(Token token) -> Maybe<Jamo>
+{
+    return Maybe::then(token.jamo, func (Jamo jamo) -> Maybe<Jamo>
+    {
+        int initial = changes(jamo.initial);
+        int medial = changes(jamo.medial);
+        int final = Maybe::or(Maybe::map(jamo.final, changes), 0);
+
+        if (initial || medial || final)
+        {
+            return Maybe::just(jamo);
+        }
+
+        return Maybe::nothing();
+    });
+}
+
+func Translate::modern(Token token) -> Maybe<Utf8Code>
+{
+    return Jamo::fusion $ Translate::jamo $ token.jamo?;
+}
