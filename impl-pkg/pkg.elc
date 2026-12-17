@@ -1,5 +1,8 @@
 #header "pkg.h"
-#include elcl::{String, Utf8, Maybe, Result, Buf, Dynarr}
+#include <elcl/string.elc>
+#include <elcl/utf8.elc>
+#include <elcl/buf.elc>
+#include <elcl/dynarr.elc>
 #include "../theory-speak/speak.elc"
 
 func parse(char* input) -> char*

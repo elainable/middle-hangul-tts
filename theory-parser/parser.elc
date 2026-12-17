@@ -1,5 +1,10 @@
 #header "parser.h"
-#include elcl::{String, Utf8, Stream, Maybe, Result, Buf, Dynarr, Show}
+#include <elcl/string.elc>
+#include <elcl/utf8.elc>
+#include <elcl/stream.elc>
+#include <elcl/buf.elc>
+#include <elcl/dynarr.elc>
+#include <elcl/show.elc>
 #include "../theory-jamo/jamo.elc"
 #include "./parser_stream.elc"
 #include "./parser_tone.elc"

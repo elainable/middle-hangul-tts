@@ -1,6 +1,6 @@
 #header "main.h"
 #include <stdio.h>
-#include elcl::{Maybe, Show}
+#include <elcl/show.elc>
 #include "./parser.elc"
 
 func main() -> int

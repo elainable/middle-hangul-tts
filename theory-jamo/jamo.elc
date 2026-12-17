@@ -1,5 +1,9 @@
 #header "jamo.h"
-#include elcl::{String, Utf8, Maybe, Buf, HashMap, Show}
+#include <elcl/string.elc>
+#include <elcl/utf8.elc>
+#include <elcl/buf.elc>
+#include <elcl/hashmap.elc>
+#include <elcl/show.elc>
 #include "./jamo_split.elc"
 #include "./jamo_fusion.elc"
 #include "./jamo_kind.elc"

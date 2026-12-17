@@ -1,6 +1,9 @@
 #header "main.h"
 #include <stdio.h>
-#include elcl::{String, Stream, Utf8, Maybe, Show}
+#include <elcl/string.elc>
+#include <elcl/stream.elc>
+#include <elcl/utf8.elc>
+#include <elcl/show.elc>
 #include "./jamo.elc"
 
 func fusion(Jamo jamo)

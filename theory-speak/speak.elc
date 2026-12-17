@@ -1,5 +1,9 @@
 #header "speak.h"
-#include elcl::{String, Utf8, Maybe, Result, Buf, Dynarr, HashMap}
+#include <elcl/string.elc>
+#include <elcl/utf8.elc>
+#include <elcl/buf.elc>
+#include <elcl/dynarr.elc>
+#include <elcl/hashmap.elc>
 #include "../theory-translate/translate.elc"
 #include "./speak_link.elc"
 #include "./speak_sound.elc"

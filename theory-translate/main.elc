@@ -1,6 +1,7 @@
 #header "main.h"
 #include <stdio.h>
-#include elcl::{Utf8, Maybe, Show}
+#include <elcl/utf8.elc>
+#include <elcl/show.elc>
 #include "./translate.elc"
 
 func print_rule(Utf8Code c)

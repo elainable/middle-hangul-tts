@@ -1,6 +1,9 @@
 #header "main.h"
 #include <stdio.h>
-#include elcl::{String, Utf8, Maybe, Result, Dynarr, Show}
+#include <elcl/string.elc>
+#include <elcl/utf8.elc>
+#include <elcl/dynarr.elc>
+#include <elcl/show.elc>
 #include "./speak.elc"
 
 func print_sound(Sound sound)
