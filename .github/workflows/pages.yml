@@ -2,7 +2,7 @@ name: Pages
 
 on:
   push:
-    branches: [elainable]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
