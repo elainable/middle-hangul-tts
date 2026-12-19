@@ -1,0 +1,56 @@
+/* 옛한글은 조합(첫가끝)을 지원하는 폰트여야 분리되지 않습니다
+   구글 웹폰트 Noto Serif KR 에는 옛한글 자모가 없어서 시스템 폰트를 먼저 쓰고,
+   없으면 jsDelivr 에서 noto-cjk 의 Noto Serif KR 을 받아 씁니다 */
+@font-face {
+    font-family: 'Noto Serif CJK KR';
+    font-weight: 400;
+    font-display: swap;
+    src: local('Noto Serif CJK KR'), local('NotoSerifCJKkr-Regular'), url('https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Serif/SubsetOTF/KR/NotoSerifKR-Regular.otf') format('opentype');
+}
+@font-face {
+    font-family: 'Noto Serif CJK KR';
+    font-weight: 700;
+    font-display: swap;
+    src: local('Noto Serif CJK KR Bold'), local('NotoSerifCJKkr-Bold'), url('https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Serif/SubsetOTF/KR/NotoSerifKR-Bold.otf') format('opentype');
+}
+
+:root {
+    --bg: #fff; --fg: #111; --muted: #555; --rule: #ccc; --input: #fff; --found: #f2c200; --bad: #b00020;
+    --serif: Georgia, 'Noto Serif CJK KR', 'Source Han Serif K', 'AppleMyungjo', 'Batang', 'Noto Sans CJK KR', serif;
+    color-scheme: light;
+}
+:root.dark { --bg: #141414; --fg: #e8e6e3; --muted: #a8a6a3; --rule: #444; --input: #1d1d1d; --found: #ffd84d; --bad: #ff8a80; color-scheme: dark; }
+
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.7 var(--serif); word-break: keep-all; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; position: relative; }
+h1 { font-size: 28px; font-weight: normal; margin: 0 0 4px; text-align: center; }
+.sub { text-align: center; font-style: italic; margin: 0 0 32px; }
+h2 { font-size: 18px; margin: 32px 0 8px; }
+.abstract { font-size: 16px; margin: 0 24px 24px; }
+a { color: inherit; }
+ol, ul { padding-left: 22px; }
+
+/* 오른쪽 위의 테마 버튼, 왼쪽 위의 다른 쪽으로 가는 링크 */
+#theme, #other { position: absolute; top: 16px; font: 14px var(--serif); color: var(--muted); text-decoration: underline; }
+#theme { right: 20px; border: none; background: none; padding: 0; cursor: pointer; }
+#other { left: 20px; }
+
+figure { margin: 24px 0; }
+figcaption, .caption { font-size: 15px; margin-top: 8px; }
+.caption { text-align: center; }
+
+.controls { font: 14px/1.4 var(--serif); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button, textarea { font-family: var(--serif); color: var(--fg); background: var(--input); border: 1px solid var(--rule); }
+button { font-size: 14px; padding: 2px 8px; cursor: pointer; }
+
+/* 세로줄 없이 위아래 굵은 줄과 머리 아래 가는 줄만 긋는 표 */
+table { border-collapse: collapse; margin: 16px auto 0; font-size: 15px; }
+th, td { padding: 4px 12px; text-align: center; }
+thead th { border-top: 2px solid var(--fg); border-bottom: 1px solid var(--fg); font-weight: normal; }
+tbody tr:last-child td { border-bottom: 2px solid var(--fg); }
+
+@media print {
+    #theme, #other { display: none; }
+    h2 { break-after: avoid; }
+    table, figure { break-inside: avoid; }
+}
