@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<!-- 종이 가장자리의 물자국(테가 짙은 누런 얼룩), 바랜 자리, 먹 얼룩. hanji.svg 위에 화면 크기로 한 번만 깝니다 -->
+<defs>
+<filter id="blot" x="-50%" y="-50%" width="200%" height="200%">
+<feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="5" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G"/>
+<feGaussianBlur stdDeviation="9"/>
+</filter>
+<filter id="rim" x="-50%" y="-50%" width="200%" height="200%">
+<feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="5" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G"/>
+<feGaussianBlur stdDeviation="2.5"/>
+</filter>
+<filter id="dot" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.2"/></filter>
+</defs>
+<g transform="rotate(15 150 190)"><ellipse cx="150" cy="190" rx="210" ry="150" fill="#6a4210" fill-opacity="0.09" filter="url(#blot)"/><ellipse cx="150" cy="190" rx="210" ry="150" fill="none" stroke="#573508" stroke-opacity="0.13" stroke-width="7" filter="url(#rim)"/></g>
+<g transform="rotate(-19 1430 760)"><ellipse cx="1430" cy="760" rx="230" ry="170" fill="#6a4210" fill-opacity="0.09" filter="url(#blot)"/><ellipse cx="1430" cy="760" rx="230" ry="170" fill="none" stroke="#573508" stroke-opacity="0.15" stroke-width="6" filter="url(#rim)"/></g>
+<g transform="rotate(-18 1380 140)"><ellipse cx="1380" cy="140" rx="150" ry="110" fill="#6a4210" fill-opacity="0.10" filter="url(#blot)"/><ellipse cx="1380" cy="140" rx="150" ry="110" fill="none" stroke="#573508" stroke-opacity="0.15" stroke-width="7" filter="url(#rim)"/></g>
+<g transform="rotate(-24 210 820)"><ellipse cx="210" cy="820" rx="170" ry="130" fill="#6a4210" fill-opacity="0.12" filter="url(#blot)"/><ellipse cx="210" cy="820" rx="170" ry="130" fill="none" stroke="#573508" stroke-opacity="0.13" stroke-width="7" filter="url(#rim)"/></g>
+<g transform="rotate(0 820 960)"><ellipse cx="820" cy="960" rx="260" ry="70" fill="#6a4210" fill-opacity="0.11" filter="url(#blot)"/><ellipse cx="820" cy="960" rx="260" ry="70" fill="none" stroke="#573508" stroke-opacity="0.13" stroke-width="5" filter="url(#rim)"/></g>
+<ellipse cx="1330" cy="380" rx="150" ry="120" fill="#fff1c8" fill-opacity="0.08" filter="url(#blot)"/>
+<ellipse cx="260" cy="300" rx="130" ry="150" fill="#fff1c8" fill-opacity="0.11" filter="url(#blot)"/>
+<ellipse cx="1250" cy="520" rx="70" ry="55" transform="rotate(3 1250 520)" fill="#15100b" fill-opacity="0.10" filter="url(#blot)"/>
+<circle cx="1118" cy="604" r="5.5" fill="#15100b" fill-opacity="0.13" filter="url(#dot)"/>
+<circle cx="1279" cy="529" r="2.5" fill="#15100b" fill-opacity="0.13" filter="url(#dot)"/>
+<circle cx="1314" cy="450" r="3.6" fill="#15100b" fill-opacity="0.09" filter="url(#dot)"/>
+<circle cx="1274" cy="599" r="6.6" fill="#15100b" fill-opacity="0.13" filter="url(#dot)"/>
+<ellipse cx="330" cy="470" rx="48" ry="60" transform="rotate(38 330 470)" fill="#15100b" fill-opacity="0.11" filter="url(#blot)"/>
+<circle cx="299" cy="478" r="6.1" fill="#15100b" fill-opacity="0.13" filter="url(#dot)"/>
+<circle cx="310" cy="492" r="5.0" fill="#15100b" fill-opacity="0.09" filter="url(#dot)"/>
+<circle cx="345" cy="444" r="2.7" fill="#15100b" fill-opacity="0.13" filter="url(#dot)"/>
+<ellipse cx="1120" cy="90" rx="60" ry="34" transform="rotate(-39 1120 90)" fill="#15100b" fill-opacity="0.15" filter="url(#blot)"/>
+<circle cx="1119" cy="21" r="3.8" fill="#15100b" fill-opacity="0.14" filter="url(#dot)"/>
+<circle cx="1019" cy="163" r="6.5" fill="#15100b" fill-opacity="0.12" filter="url(#dot)"/>
+<circle cx="1003" cy="86" r="5.5" fill="#15100b" fill-opacity="0.09" filter="url(#dot)"/>
+<ellipse cx="90" cy="560" rx="55" ry="80" transform="rotate(-16 90 560)" fill="#15100b" fill-opacity="0.10" filter="url(#blot)"/>
+<circle cx="190" cy="709" r="5.8" fill="#15100b" fill-opacity="0.11" filter="url(#dot)"/>
+<circle cx="-16" cy="553" r="5.8" fill="#15100b" fill-opacity="0.13" filter="url(#dot)"/>
+<circle cx="-25" cy="387" r="2.4" fill="#15100b" fill-opacity="0.14" filter="url(#dot)"/>
+<circle cx="-4" cy="521" r="4.4" fill="#15100b" fill-opacity="0.13" filter="url(#dot)"/>
+<circle cx="2" cy="476" r="5.9" fill="#15100b" fill-opacity="0.09" filter="url(#dot)"/>
+<circle cx="9" cy="393" r="6.8" fill="#15100b" fill-opacity="0.09" filter="url(#dot)"/>
+</svg>

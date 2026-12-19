@@ -4,46 +4,184 @@
         <meta charset="utf-8" />
         <meta name="referrer" content="no-referrer" />
         <title>중세국어 TTS</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="stylesheet" href="style.css" />
         <style>
-            /* 옛한글은 조합(첫가끝)을 지원하는 폰트여야 분리되지 않습니다
-               구글 웹폰트 Noto Sans KR 에는 옛한글 자모가 없어서 시스템 폰트를 먼저 쓰고,
-               없으면 jsDelivr 에서 noto-cjk 의 Noto Sans KR 을 받아 씁니다 */
+            /* 제목은 붓으로 쓴 듯한 글씨로 적습니다 */
             @font-face {
-                font-family: 'Noto Sans CJK KR';
-                font-weight: 400;
+                font-family: 'Song Myung';
                 font-display: swap;
-                src: local('Noto Sans CJK KR'), local('NotoSansCJKkr-Regular'), url('https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/SubsetOTF/KR/NotoSansKR-Regular.otf') format('opentype');
+                src: local('Song Myung'), url('https://cdn.jsdelivr.net/fontsource/fonts/song-myung@latest/korean-400-normal.woff2') format('woff2');
             }
-            @font-face {
-                font-family: 'Noto Sans CJK KR';
-                font-weight: 700;
-                font-display: swap;
-                src: local('Noto Sans CJK KR Bold'), local('NotoSansCJKkr-Bold'), url('https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@main/Sans/SubsetOTF/KR/NotoSansKR-Bold.otf') format('opentype');
+
+            /* 오래된 한지: 누렇게 바랜 바탕, 손때가 묻어 거무스름한 가장자리, 그리고 먹과 인주
+               얼룩과 구김, 닥 섬유는 hanji.svg 에, 물자국과 먹 얼룩은 hanji_stains.svg 에 그려 두고 바탕 위에 얹습니다 */
+            :root {
+                --bg: #dcc086; --fg: #1d1915; --muted: #6b5a41; --rule: #4a3f31; --input: transparent; --seal: #b0321f; --bad: #b0321f;
+                --grime: rgba(52, 30, 8, 0.62); --corner: rgba(40, 22, 4, 0.5); --burn: rgba(96, 58, 10, 0.3); --glow: rgba(255, 244, 208, 0.42); --mark: rgba(96, 60, 10, 0.09); --texture: 1;
             }
-            :root { --hangul-font: 'Noto Sans CJK KR', 'Source Han Sans K', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; }
-            body { font-family: var(--hangul-font); max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-            textarea { width: 100%; height: 16rem; font-size: 1.2rem; box-sizing: border-box; }
-            #error { color: #c00; min-height: 1.5em; }
-            table { border-collapse: collapse; width: 100%; }
-            th, td { border: 1px solid #ccc; padding: 0.3rem 0.5rem; text-align: center; }
-            tr.HIGH { background: #fde8e8; }
-            tr.LONG { background: #e8f0fd; }
-            .space td { border-bottom: 4px solid #999; }
-            tr.playing { outline: 2px solid #333; font-weight: bold; }
-            #view { writing-mode: vertical-rl; height: 20em; overflow-x: auto; margin: 1rem 0; padding: 0.5em; border: 1px solid #ccc; font-size: 1.8rem; line-height: 2.2; }
+            :root.dark {
+                --bg: #2a2219; --fg: #e6dabd; --muted: #9a8c74; --rule: #8a7c63; --input: transparent; --seal: #c9503e; --bad: #e07a68;
+                --grime: rgba(0, 0, 0, 0.6); --corner: rgba(0, 0, 0, 0.7); --burn: rgba(0, 0, 0, 0.45); --glow: rgba(255, 228, 170, 0.09); --mark: rgba(255, 235, 190, 0.05); --texture: 0.75;
+            }
+            body {
+                min-height: 100vh; position: relative; z-index: 0;
+                background-color: var(--bg);
+                background-image:
+                    radial-gradient(ellipse at 50% 40%, var(--glow), transparent 60%),
+                    radial-gradient(circle at 0 0, var(--corner), transparent 34%),
+                    radial-gradient(circle at 100% 0, var(--corner), transparent 30%),
+                    radial-gradient(circle at 0 100%, var(--corner), transparent 32%),
+                    radial-gradient(circle at 100% 100%, var(--corner), transparent 36%),
+                    radial-gradient(ellipse 80% 75% at center, transparent 50%, var(--grime) 125%),
+                    linear-gradient(to bottom, var(--grime) -4%, transparent 14%, transparent 84%, var(--grime) 112%),
+                    linear-gradient(to right, var(--grime) -4%, transparent 13%, transparent 87%, var(--grime) 104%);
+                background-attachment: fixed;
+            }
+            body::after {
+                content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+                background: url("hanji_stains.svg") center / cover no-repeat, url("hanji.svg") 0 0 / 900px 900px; opacity: var(--texture);
+            }
+
+            /* 처음에는 책 표지가 덮여 있다가, 누르면 펼쳐집니다
+               옛 책은 오른쪽을 실로 꿰매므로, 표지는 오른쪽 끝을 축으로 넘어갑니다 */
+            :root { --cover: #b08a45; --slip: #efe3c2; --thread: #f1e7cc; }
+            :root.dark { --cover: #4a3820; --slip: #d9cba6; --thread: #c9bd9e; }
+            #cover { position: fixed; inset: 0; z-index: 10; perspective: 2400px; cursor: pointer; }
+            #cover.open { pointer-events: none; animation: cover-gone 0s 1.8s forwards; }
+            #cover::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 0.4; }
+            #cover.open::before { animation: cover-shade 1.7s ease-in-out forwards; }
+            #cover .board {
+                position: absolute; inset: 0; transform-origin: right center; backface-visibility: hidden;
+                background: radial-gradient(ellipse at center, transparent 45%, rgba(40, 22, 4, 0.5) 120%), url("hanji_stains.svg") center / cover no-repeat, url("hanji.svg") 0 0 / 900px 900px, var(--cover);
+                box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+            }
+            #cover.open .board { animation: cover-open 1.7s cubic-bezier(0.6, 0.04, 0.3, 1) forwards; }
+            #cover .slip {
+                position: absolute; top: 9vh; left: max(7vw, 28px); margin: 0; padding: 1.1em 0.45em; writing-mode: vertical-rl; text-orientation: upright;
+                font: 2.4rem/1.2 'Song Myung', var(--serif); letter-spacing: 0.22em; color: #1d1915;
+                background: var(--slip); border: 1px solid #1d1915; outline: 1px solid #1d1915; outline-offset: -5px;
+                box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.3);
+            }
+            #cover .binding { position: absolute; top: 0; right: 0; width: 46px; height: 100%; stroke: var(--thread); stroke-width: 3; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)); }
+            @keyframes cover-open { to { transform: rotateY(104deg); filter: brightness(0.55); } }
+            @keyframes cover-shade { to { opacity: 0; } }
+            @keyframes cover-gone { to { visibility: hidden; } }
+            #cover.open ~ main { animation: page-in 1.4s 0.2s ease-out backwards; }
+            @keyframes page-in { from { opacity: 0.5; } }
+            @media (prefers-reduced-motion: reduce) { #cover.open { display: none; } #cover.open ~ main { animation: none; } }
+
+            /* 바탕 아래쪽에 훈민정음 서문의 글자를 옅게 깔아 둡니다 */
+            body::before {
+                content: "나랏말ᄊᆞ미듕귁에달아문ᄍᆞᆼ와로서르ᄉᆞᄆᆞᆺ디아니ᄒᆞᆯᄊᆡ이런젼ᄎᆞ로어린ᄇᆡᆨ셔ᇰ이니르고져호ᇙ배이셔도ᄆᆞᄎᆞᆷ내제ᄠᅳ들시러펴디몯ᄒᆞᇙ노미하니라내이ᄅᆞᆯ위ᄒᆞ야어엿비너겨새로스믈여듧ᄍᆞᆼᄅᆞᆯᄆᆡᇰᄀᆞ노니사ᄅᆞᆷ마다ᄒᆡᅇᅧ수ᄫᅵ니겨날로ᄡᅮ메뼌ᅙᅡᆫ킈ᄒᆞ고져ᄒᆞᇙᄯᆞᄅᆞ미니라나랏말ᄊᆞ미듕귁에달아문ᄍᆞᆼ와로서르ᄉᆞᄆᆞᆺ디아니ᄒᆞᆯᄊᆡ이런젼ᄎᆞ로어린ᄇᆡᆨ셔ᇰ이니르고져호ᇙ배이셔도ᄆᆞᄎᆞᆷ내제ᄠᅳ들시러펴디몯ᄒᆞᇙ노미하니라";
+                position: fixed; inset: auto -2vw -1.2rem -2vw; height: 46vh; z-index: -1; overflow: hidden; pointer-events: none;
+                font: bold 4.6rem/1.18 'Noto Sans CJK KR', 'Source Han Sans K', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+                letter-spacing: 0.12em; word-break: break-all; text-align: justify; color: var(--mark);
+                display: flex; align-items: flex-end;
+                -webkit-mask-image: linear-gradient(to bottom, transparent, #000 70%); mask-image: linear-gradient(to bottom, transparent, #000 70%);
+            }
+            main { padding-top: 56px; }
+            #theme, #other { color: var(--fg); opacity: 0.6; }
+            h1 { font: 44px/1.2 'Song Myung', var(--serif); letter-spacing: 0.12em; margin: 0 0 30px; padding-left: 0.12em; }
+
+            /* 옛 책의 판: 바깥에 굵은 줄, 안쪽에 가는 줄을 두르고(사주쌍변) 줄마다 계선을 긋습니다
+               글씨에는 먹이 살짝 번진 느낌을 줍니다 */
+            #view {
+                writing-mode: vertical-rl; scroll-margin-top: 22px; overflow-x: auto; padding: 0.4em 0; box-sizing: content-box;
+                /* 줄마다 글자 수가 같도록 높이를 글자 칸의 배수로 맞춥니다 */
+                height: 18.75em; height: round(down, clamp(7.5em, calc(100vh - 180px), 18.75em), 1.25em);
+                font-size: 2.1rem; line-height: 1.75; color: var(--fg); text-shadow: 0 0 0.6px var(--fg);
+                border: 1px solid var(--fg); outline: 5px solid var(--fg); outline-offset: 3px; margin: 9px;
+                max-width: calc(100% - 18px);
+                /* 판 안쪽도 가운데보다 테두리 쪽이 누렇게 타들어 간 듯 조금 짙습니다 */
+                background:
+                    radial-gradient(ellipse at center, transparent 48%, var(--burn) 135%),
+                    repeating-linear-gradient(to left, transparent 0, transparent calc(1.75em - 1px), var(--rule) calc(1.75em - 1px), var(--rule) 1.75em) local;
+            }
             #view span { position: relative; border-radius: 0.15em; }
-            #view span.syl { display: inline-block; writing-mode: horizontal-tb; line-height: 1; }
-            #view span.playing { background: #ffe08a; }
-            #view span.HIGH::before, #view span.LONG::before { content: ""; position: absolute; left: -0.3em; top: 50%; width: 0.18em; height: 0.18em; margin-top: -0.09em; border-radius: 50%; background: currentColor; }
-            #view span.LONG::before { margin-top: -0.3em; box-shadow: 0 0.42em currentColor; }
-            button { font-size: 1rem; padding: 0.3rem 1rem; margin-top: 0.5rem; }
-            textarea {
-                font-family: var(--hangul-font);
+            /* 옛 책처럼 띄어쓰기 없이, 글자 하나가 칸 하나를 차지하도록 바둑판처럼 맞춥니다 */
+            #view span.syl { display: inline-block; writing-mode: horizontal-tb; width: 1.2em; height: 1.25em; line-height: 1.25em; text-align: center; vertical-align: middle; }
+            #view span.gap { display: none; }
+            /* 쉬는 자리는 칸을 차지하지 않고, 앞 글자의 오른쪽 아래에 작은 고리점으로 찍습니다 */
+            #view span.stop { display: inline-block; width: 0; height: 0; font-size: 0; vertical-align: middle; }
+            #view span.stop::after { content: ""; position: absolute; left: 1.02rem; top: -0.5rem; width: 0.36rem; height: 0.36rem; border: 1.5px solid currentColor; border-radius: 50%; }
+            /* 읽는 동안에는 읽고 있는 구절만 밝은 종이로 남기고 나머지는 흐리게 합니다 */
+            :root { --lit: #f6ecd2; }
+            :root.dark { --lit: #3b352b; }
+            #view span { transition: opacity 0.3s; }
+            .speaking #view span { opacity: 0.4; }
+            .speaking #view span.reading { opacity: 1; border-radius: 0; background: var(--lit); box-shadow: 0.27em 0 0 var(--lit), -0.27em 0 0 var(--lit); }
+            #view span.playing { color: var(--seal); text-shadow: 0 0 0.6px var(--seal); }
+            #view span.HIGH::before, #view span.LONG::before { content: ""; position: absolute; left: -0.17em; top: 50%; width: 0.2em; height: 0.2em; margin-top: -0.1em; border-radius: 50%; background: currentColor; }
+            #view span.LONG::before { margin-top: -0.32em; box-shadow: 0 0.44em currentColor; }
+
+            /* 글을 적은 종이 한 장: 글의 너비만큼만 차지하고 가운데에 놓입니다 */
+            .sheet { width: fit-content; max-width: 100%; margin: 0 auto; }
+
+            /* 글 끝에 낙관처럼 찍은 단추 */
+            .controls { justify-content: flex-start; margin: 22px 9px 0; gap: 12px; }
+            .controls button {
+                width: 2.9rem; height: 2.9rem; padding: 0; border: none; border-radius: 3px;
+                writing-mode: vertical-rl; font-size: 15px; line-height: 1; letter-spacing: 0.15em;
+                background: var(--seal); color: #f4ead4;
+                box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 3px #f4ead4;
             }
+            .controls button:active { transform: translateY(1px); }
+            #error { color: var(--bad); font-size: 15px; min-height: 1.5em; margin: 8px 6px 0; text-align: center; }
+
+            textarea {
+                display: block; width: calc(100% - 12px); height: 11rem; margin: 8px 6px 0; padding: 10px 12px; box-sizing: border-box;
+                font-size: 1.1rem; line-height: 1.8; border: none; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); outline: none; resize: vertical;
+            }
+
+            /* 읽는 동안에는 화면을 붙잡아 둡니다: 스크롤도, 글 영역을 옆으로 미는 것도, 입력도 막습니다 */
+            .locked, .locked body { overflow: hidden; overscroll-behavior: none; touch-action: none; }
+            .locked #view { overflow-x: hidden; }
+            h1, textarea, details, #theme, #other { transition: opacity 0.3s; }
+            .locked :is(h1, textarea, details) { opacity: 0.25; pointer-events: none; }
+            .locked :is(#theme, #other) { opacity: 0; pointer-events: none; }
+            #caption { cursor: pointer; }
+
+            /* 읽고 있는 구절의 표기와 발음을 띄우는 자막 */
+            #caption {
+                position: fixed; left: 0; right: 0; bottom: 0; padding: 16px 20px 18px; text-align: center;
+                background: #0d0c0b; color: #f1ead9; transform: translateY(100%); transition: transform 0.3s;
+            }
+            .speaking #caption { transform: none; }
+            #caption p { margin: 0; }
+            #caption p:first-child { font-size: 1.7rem; line-height: 1.5; letter-spacing: 0.04em; }
+            #caption p:last-child { font-size: 1.05rem; color: #b8ae98; letter-spacing: 0.08em; }
+            main { padding-bottom: 140px; }
+
+            details { margin: 28px 6px 0; }
+            summary { cursor: pointer; color: var(--muted); font-size: 14px; text-align: right; list-style: none; }
+            summary::-webkit-details-marker { display: none; }
+            tr.HIGH td:nth-child(3), tr.LONG td:nth-child(3) { font-weight: bold; }
+            tbody tr.space td { border-bottom: 1px solid var(--rule); }
+            tr.playing { color: var(--seal); }
         </style>
     </head>
     <body>
+        <div id="cover" role="button" tabindex="0" aria-label="책 펼치기">
+            <div class="board">
+                <p class="slip">중세국어 TTS</p>
+                <svg class="binding" viewBox="0 0 46 1000" preserveAspectRatio="none">
+                    <path d="M18 0V1000 M18 50H46 M18 275H46 M18 500H46 M18 725H46 M18 950H46" fill="none" vector-effect="non-scaling-stroke" />
+                </svg>
+            </div>
+        </div>
+        <main>
+        <a id="other" href="proof.html">증명</a>
+        <button id="theme"></button>
         <h1>중세국어 TTS</h1>
+        <div class="sheet">
+            <div id="view" lang="ko"></div>
+            <div class="controls">
+                <button id="play">재생</button>
+                <button id="stop">정지</button>
+            </div>
+        </div>
+        <p id="error"></p>
         <textarea id="input" >
 세.조ᇰ 어:졩 훈.민.져ᇰ.ᅙᅳᆷ,
 나.랏:말:ᄊᆞ.미,
@@ -56,15 +194,17 @@
 .새.로 .스.믈여.듧 ᄍᆞᇰ.ᄅᆞᆯ 맹.ᄀᆞ.노.니,
 :사ᄅᆞᆷ:마.다 :ᄒᆡ.ᅇᅧ, :수.ᄫᅵ 니.겨,
 .날.로 .ᄡᅮ.메 뼌ᅙᅡᆫ.킈 ᄒᆞ.고.져 ᄒᆞᇙ ᄯᆞᄅᆞ.미.니.라.</textarea>
-        <button id="play">재생</button>
-        <button id="stop">정지</button>
-        <p id="error"></p>
-        <div id="view" lang="ko"></div>
-        <table>
-            <thead><tr><th>표기</th><th>발음</th><th>tone</th><th>pitch</th><th>rate</th></tr></thead>
-            <tbody id="output"></tbody>
-        </table>
+        <details>
+            <summary>소리</summary>
+            <table>
+                <thead><tr><th>표기</th><th>발음</th><th>tone</th><th>pitch</th><th>rate</th></tr></thead>
+                <tbody id="output"></tbody>
+            </table>
+        </details>
+        </main>
+        <div id="caption" lang="ko"><p></p><p></p></div>
         <script src="pkg.js"></script>
         <script src="main.js"></script>
+        <script src="theme.js"></script>
     </body>
 </html>
