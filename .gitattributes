@@ -1,1 +1,2 @@
 *.elc linguist-language=C
+web/** linguist-detectable=false
