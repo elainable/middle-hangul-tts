@@ -29,12 +29,19 @@ func Parser::tokens(char* source) -> Result<Dynarr<Token>, String>
         }
         else if (c != Utf8::code("\r"))
         {
-            Jamo jamo = Parser::jamo(&parser, c)?;
+            Result<Jamo, String> jamo = Parser::jamo(&parser, c);
+
+            if (Result::is_fail(jamo))
+            {
+                Dynarr::free(&tokens);
+
+                return Result::fail(jamo.error);
+            }
 
             Dynarr::push(&tokens, Token {
                 .text = String::sub(parser.source, start, parser.offset),
                 .tone = tone,
-                .jamo = Maybe::just(jamo),
+                .jamo = Maybe::just(jamo.value),
             });
             tone = Tone::Low;
         }

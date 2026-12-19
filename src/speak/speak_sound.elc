@@ -9,7 +9,16 @@ func Speak::sounds(char* source) -> Result<Dynarr<Sound>, String>
 
     for (int i = 0; i < tokens.len; i++)
     {
-        Dynarr::push(&sounds, Speak::sound(tokens.data[i])?);
+        Result<Sound, String> sound = Speak::sound(tokens.data[i]);
+
+        if (Result::is_fail(sound))
+        {
+            Dynarr::free(&sounds);
+
+            return Result::fail(sound.error);
+        }
+
+        Dynarr::push(&sounds, sound.value);
     }
 
     for (int i = 1; i < sounds.len; i++)
@@ -56,8 +65,11 @@ static func Speak::modern(Jamo jamo) -> Result<Jamo, String>
     if (!Maybe::has(Jamo::fusion(modern)))
     {
         String spell = Jamo::spell(jamo);
+        String error = String::format("'%.*s' 를 현대한글로 바꾸는 설정이 없습니다", spell.len, spell.data);
 
-        return Result::fail(String::format("'%.*s' 를 현대한글로 바꾸는 설정이 없습니다", spell.len, spell.data));
+        Mem::free(spell.data);
+
+        return Result::fail(error);
     }
 
     return Result::success(modern);
