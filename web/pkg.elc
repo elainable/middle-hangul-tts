@@ -15,6 +15,7 @@ func parse(char* input) -> char*
         Buf::add(&out, "{ \"error\": ");
         Buf::add_json(&out, result.error);
         Buf::add(&out, " }");
+        Mem::free(result.error.data);
 
         return Buf::text(out).data;
     }
@@ -43,7 +44,7 @@ func parse(char* input) -> char*
 static func add_sound(Buf* out, Sound sound)
 {
     Buf::add(out, "{ \"spell\": ");
-    Buf::add_json(out, spell(sound));
+    add_spell(out, sound);
     Buf::add(out, ", \"speek\": ");
     Buf::add_json(out, speek(sound));
     Buf::addf(out, ", \"tone\": \"%s\"", tone_name(sound.token.tone));
@@ -51,14 +52,19 @@ static func add_sound(Buf* out, Sound sound)
     Buf::addf(out, ", \"rate\": %g }", sound.rate);
 }
 
-static func spell(Sound sound) -> String
+static func add_spell(Buf* out, Sound sound)
 {
     if (Jamo jamo ?= sound.token.jamo)
     {
-        return Jamo::spell(jamo);
+        String spell = Jamo::spell(jamo);
+
+        Buf::add_json(out, spell);
+        Mem::free(spell.data);
+
+        return;
     }
 
-    return sound.token.text;
+    Buf::add_json(out, sound.token.text);
 }
 
 static func speek(Sound sound) -> String
