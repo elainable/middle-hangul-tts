@@ -3,7 +3,7 @@
 #include <elcl/utf8.elc>
 #include <elcl/buf.elc>
 #include <elcl/dynarr.elc>
-#include "../theory-speak/speak.elc"
+#include "../src/speak/speak.elc"
 
 func parse(char* input) -> char*
 {

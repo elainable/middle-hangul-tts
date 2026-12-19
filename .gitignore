@@ -1,2 +1,2 @@
-impl-pkg/pkg.c
-impl-web/pkg.js
+build/
+web/pkg.js

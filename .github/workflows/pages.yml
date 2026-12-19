@@ -26,10 +26,10 @@ jobs:
       - run: make -C elc install PREFIX=$HOME/.local
       - run: echo "$HOME/.local/bin" >> $GITHUB_PATH
       - uses: mymindstorm/setup-emsdk@v16
-      - run: make -C impl-pkg
+      - run: make web
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: impl-web
+          path: web
 
   deploy:
     needs: build

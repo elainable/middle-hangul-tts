@@ -1,11 +1,12 @@
-#module "./translate.elc"
+#module "./rules.elc"
 
 static func rule(HashMap<Utf8Code, Utf8Code>* map, char* from, char* to)
 {
     HashMap::set(map, Utf8::code(from), Utf8::code(to));
 }
 
-static func rule_table() -> HashMap<Utf8Code, Utf8Code>
+// an old letter -> the modern letter read in its place
+func Rules::translate() -> HashMap<Utf8Code, Utf8Code>
 {
     HashMap<Utf8Code, Utf8Code> map = HashMap<Utf8Code, Utf8Code> {};
 
@@ -31,34 +32,8 @@ static func rule_table() -> HashMap<Utf8Code, Utf8Code>
     return map;
 }
 
-static HashMap<Utf8Code, Utf8Code> rules;
-
-func Translate::rule(Utf8Code c) -> Maybe<Utf8Code>
-{
-    if (rules.heads.len == 0)
-    {
-        rules = rule_table();
-    }
-
-    return HashMap::get(&rules, c);
-}
-
-func Translate::code(Utf8Code c) -> Utf8Code
-{
-    return Maybe::or(Translate::rule(c), c);
-}
-
-func Translate::drops(Utf8Code c) -> int
+// a final read as nothing
+func Rules::drops(Utf8Code c) -> int
 {
     return c == Utf8::code("ᇹ");
-}
-
-func Translate::final(Utf8Code c) -> Maybe<Utf8Code>
-{
-    if (Translate::drops(c))
-    {
-        return Maybe::nothing();
-    }
-
-    return Maybe::just $ Translate::code $ c;
 }

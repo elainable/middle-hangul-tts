@@ -1,6 +1,7 @@
 #header "translate.h"
 #include <elcl/utf8.elc>
 #include <elcl/hashmap.elc>
-#include "../theory-parser/parser.elc"
+#include "../parser/parser.elc"
+#include "../../rules/rules.elc"
 #include "./translate_rule.elc"
 #include "./translate_jamo.elc"

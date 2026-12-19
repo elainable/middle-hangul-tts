@@ -1,0 +1,33 @@
+#module "./translate.elc"
+
+static HashMap<Utf8Code, Utf8Code> rules;
+
+func Translate::rule(Utf8Code c) -> Maybe<Utf8Code>
+{
+    if (rules.heads.len == 0)
+    {
+        rules = Rules::translate();
+    }
+
+    return HashMap::get(&rules, c);
+}
+
+func Translate::code(Utf8Code c) -> Utf8Code
+{
+    return Maybe::or(Translate::rule(c), c);
+}
+
+func Translate::drops(Utf8Code c) -> int
+{
+    return Rules::drops(c);
+}
+
+func Translate::final(Utf8Code c) -> Maybe<Utf8Code>
+{
+    if (Translate::drops(c))
+    {
+        return Maybe::nothing();
+    }
+
+    return Maybe::just $ Translate::code $ c;
+}

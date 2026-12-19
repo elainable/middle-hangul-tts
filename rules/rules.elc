@@ -1,0 +1,5 @@
+#header "rules.h"
+#include <elcl/utf8.elc>
+#include <elcl/hashmap.elc>
+#include "./rules_translate.elc"
+#include "./rules_link.elc"

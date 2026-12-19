@@ -1,0 +1,62 @@
+#module "./rules.elc"
+
+static func link(HashMap<Utf8Code, Utf8Code>* map, char* final, char* to)
+{
+    HashMap::set(map, Utf8::code(final), Utf8::code(to));
+}
+
+// a final before a vowel moves over as the next syllable's initial
+func Rules::onsets() -> HashMap<Utf8Code, Utf8Code>
+{
+    HashMap<Utf8Code, Utf8Code> map = HashMap<Utf8Code, Utf8Code> {};
+
+    link(&map, "ᆨ", "ᄀ");
+    link(&map, "ᆩ", "ᄁ");
+    link(&map, "ᆫ", "ᄂ");
+    link(&map, "ᆮ", "ᄃ");
+    link(&map, "ᆯ", "ᄅ");
+    link(&map, "ᆷ", "ᄆ");
+    link(&map, "ᆸ", "ᄇ");
+    link(&map, "ᆺ", "ᄉ");
+    link(&map, "ᆻ", "ᄊ");
+    link(&map, "ᆽ", "ᄌ");
+    link(&map, "ᆾ", "ᄎ");
+    link(&map, "ᆿ", "ᄏ");
+    link(&map, "ᇀ", "ᄐ");
+    link(&map, "ᇁ", "ᄑ");
+    link(&map, "ᇂ", "ᄒ");
+
+    link(&map, "ᆪ", "ᄉ");
+    link(&map, "ᆬ", "ᄌ");
+    link(&map, "ᆭ", "ᄒ");
+    link(&map, "ᆰ", "ᄀ");
+    link(&map, "ᆱ", "ᄆ");
+    link(&map, "ᆲ", "ᄇ");
+    link(&map, "ᆳ", "ᄉ");
+    link(&map, "ᆴ", "ᄐ");
+    link(&map, "ᆵ", "ᄑ");
+    link(&map, "ᆶ", "ᄒ");
+    link(&map, "ᆹ", "ᄉ");
+
+    return map;
+}
+
+// what a double final keeps when its second letter moves over
+func Rules::remains() -> HashMap<Utf8Code, Utf8Code>
+{
+    HashMap<Utf8Code, Utf8Code> map = HashMap<Utf8Code, Utf8Code> {};
+
+    link(&map, "ᆪ", "ᆨ");
+    link(&map, "ᆬ", "ᆫ");
+    link(&map, "ᆭ", "ᆫ");
+    link(&map, "ᆰ", "ᆯ");
+    link(&map, "ᆱ", "ᆯ");
+    link(&map, "ᆲ", "ᆯ");
+    link(&map, "ᆳ", "ᆯ");
+    link(&map, "ᆴ", "ᆯ");
+    link(&map, "ᆵ", "ᆯ");
+    link(&map, "ᆶ", "ᆯ");
+    link(&map, "ᆹ", "ᆸ");
+
+    return map;
+}

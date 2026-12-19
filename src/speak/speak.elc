@@ -4,7 +4,7 @@
 #include <elcl/buf.elc>
 #include <elcl/dynarr.elc>
 #include <elcl/hashmap.elc>
-#include "../theory-translate/translate.elc"
+#include "../translate/translate.elc"
 #include "./speak_link.elc"
 #include "./speak_sound.elc"
 
