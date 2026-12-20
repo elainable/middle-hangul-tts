@@ -63,6 +63,14 @@
                 background: var(--slip); border: 1px solid #1d1915; outline: 1px solid #1d1915; outline-offset: -5px;
                 box-shadow: 1px 2px 6px rgba(0, 0, 0, 0.3);
             }
+            /* 표지 아래쪽에 누르라는 안내를 옅게 깜빡이며 띄웁니다 */
+            #cover .hint {
+                position: absolute; left: 0; right: 46px; bottom: 12vh; margin: 0; text-align: center;
+                font: 1.5rem/1.4 'Song Myung', var(--serif); letter-spacing: 0.3em; color: var(--slip);
+                text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); animation: cover-hint 2.4s ease-in-out infinite;
+            }
+            @keyframes cover-hint { 50% { opacity: 0.35; } }
+            @media (prefers-reduced-motion: reduce) { #cover .hint { animation: none; } }
             #cover .binding { position: absolute; top: 0; right: 0; width: 46px; height: 100%; stroke: var(--thread); stroke-width: 3; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)); }
             @keyframes cover-open { to { transform: rotateY(104deg); filter: brightness(0.55); } }
             @keyframes cover-shade { to { opacity: 0; } }
@@ -165,6 +173,7 @@
         <div id="cover" role="button" tabindex="0" aria-label="책 펼치기">
             <div class="board">
                 <p class="slip">중세국어 TTS</p>
+                <p class="hint">클릭해주세요</p>
                 <svg class="binding" viewBox="0 0 46 1000" preserveAspectRatio="none">
                     <path d="M18 0V1000 M18 50H46 M18 275H46 M18 500H46 M18 725H46 M18 950H46" fill="none" vector-effect="non-scaling-stroke" />
                 </svg>
