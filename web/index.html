@@ -96,11 +96,16 @@
                글씨에는 먹이 살짝 번진 느낌을 줍니다 */
             #view {
                 writing-mode: vertical-rl; scroll-margin-top: 22px; overflow-x: auto; padding: 0.4em 0; box-sizing: content-box;
-                /* 줄마다 글자 수가 같도록 높이를 글자 칸의 배수로 맞춥니다 */
-                height: 18.75em; height: round(down, clamp(7.5em, calc(100vh - 180px), 18.75em), 1.25em);
+                /* 줄마다 글자 수가 같도록 높이를 글자 칸의 배수로 맞춥니다
+                   제목(약 140px), 판의 안쪽 여백과 테두리, 아래 단추(약 70px)까지 한 화면에 들어오도록 그만큼 빼고,
+                   휴대폰 주소창이 차지하는 만큼은 dvh 로 뺍니다 */
+                height: 18.75em; height: round(down, clamp(7.5em, calc(100vh - 0.8em - 240px), 18.75em), 1.25em);
+                height: round(down, clamp(7.5em, calc(100dvh - 0.8em - 240px), 18.75em), 1.25em);
                 font-size: 2.1rem; line-height: 1.75; color: var(--fg); text-shadow: 0 0 0.6px var(--fg);
                 border: 1px solid var(--fg); outline: 5px solid var(--fg); outline-offset: 3px; margin: 9px;
-                max-width: calc(100% - 18px);
+                /* 너비도 줄 칸(1.75em)의 배수로 맞춰, 좁은 화면에서 가장자리 줄이 반쯤 잘려 보이지 않게 합니다
+                   .sheet 가 글의 너비를 따르므로 % 대신 화면 너비에서 main 의 여백과 판의 테두리를 빼서 셉니다 */
+                max-width: calc(100% - 18px); max-width: round(down, min(100vw - 64px, 740px), 1.75em);
                 /* 판 안쪽도 가운데보다 테두리 쪽이 누렇게 타들어 간 듯 조금 짙습니다 */
                 background:
                     radial-gradient(ellipse at center, transparent 48%, var(--burn) 135%),
