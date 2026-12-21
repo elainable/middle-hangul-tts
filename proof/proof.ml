@@ -21,7 +21,8 @@ let phi i m f =
   28 * (21 * i + m) + f
 
 let psi n =
-  (n / 588, n / 28 mod 21, n mod 28)
+  let q = n / 28 in
+  (q / 21, q mod 21, n mod 28)
 
 let translate c =
   match c with
