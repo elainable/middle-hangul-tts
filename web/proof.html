@@ -27,13 +27,12 @@
         <p class="sub">분해, 치환, 연음, 합성이 지키는 여섯 가지 성질과 그 전수 검사</p>
 
         <p class="abstract">
-            <b>요약.</b> 이 변환기는 훈민정음 시대의 옛한글을 오늘날의 한글로 바꾸어 소리 내어 읽을 수 있게 한다.
-            예를 들어 <b>ᄒᆞᆫ</b>을 <b>한</b>으로 바꾸고, <b>값이</b>처럼 받침 뒤에 ㅇ이 오면 받침을 옮겨 <b>갑시</b>로 적는다.
-            이 문서는 변환이 지키는 성질 여섯 가지를 수학적으로 증명한다.
-            실제 변환기가 정리대로 동작하는지는 저장소의 <a href="https://github.com/elainable/middle-hangul-tts/tree/main/proof">proof</a> 디렉토리에 있는 OCaml 검사가
-            정리마다 정해 둔 경우를 모두 변환기에 넣어 확인한다.
-            검사하는 경우는 모두 1,194,206가지이고, 이 가운데 22,344가지는 변환기 없이 식만 확인한다.
-            검사는 저장소에서 <code>make proof</code>로 돌려 볼 수 있다.
+            <b>요약.</b> 이 변환기는 훈민정음 시대의 옛한글을 오늘날의 한글로 바꾸어, 소리 내어 읽을 수 있게 한다.
+            예를 들어 <b>ᄒᆞᆫ</b>은 <b>한</b>으로 바꾼다. <b>값이</b>처럼 받침 뒤에 ㅇ이 오면 받침을 뒤로 옮겨 <b>갑시</b>로 적는다.
+            이 문서는 변환이 언제나 지키는 성질 여섯 가지를 수학적으로 증명한다.
+            증명은 변환기를 식으로 옮긴 모델에 대한 것이므로, 실제 프로그램이 모델과 똑같이 움직이는지는 따로 검사한다.
+            검사 프로그램은 저장소의 <a href="https://github.com/elainable/middle-hangul-tts/tree/main/proof">proof</a> 디렉토리에 OCaml로 들어 있고, <code>make proof</code>로 돌려 볼 수 있다.
+            검사는 모두 1,194,206가지 경우를 확인한다. 이 가운데 22,344가지는 식만 계산해 보고, 나머지는 실제 변환기에 넣어 본다.
         </p>
 
         <p>변환은 다음 네 단계를 거친다.</p>
@@ -45,60 +44,75 @@
         </ol>
 
         <p>
-            이 문서의 증명에는 고등학교 1학년에서 배우는 집합, 명제, 함수만을 쓴다.
-            세 대상 <math><mrow><mi>x</mi></mrow></math>, <math><mrow><mi>y</mi></mrow></math>, <math><mrow><mi>z</mi></mrow></math>를 순서대로 묶은 것을 순서쌍 <math><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>)</mo></mrow></math>로 쓰고, 두 순서쌍은 각 자리가 모두 같을 때에만 같다고 한다.
-            집합에는 한글 이름을 붙이고, 집합의 원소의 개수는 <math><mrow><mi>n</mi><mo>(</mo><mi>현대초성</mi><mo>)</mo></mrow></math>처럼 이름 앞에 <math><mi>n</mi></math>을 붙여 쓴다.
+            증명에는 고등학교 1학년에서 배우는 집합, 명제, 함수만 쓴다.
+            그 밖에 미리 정해 두는 것은 두 가지이다.
         </p>
+        <ul>
+            <li>
+                세 대상 <math><mrow><mi>x</mi></mrow></math>, <math><mrow><mi>y</mi></mrow></math>, <math><mrow><mi>z</mi></mrow></math>를 순서대로 묶은 것을 순서쌍 <math><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>)</mo></mrow></math>로 쓴다.
+                두 순서쌍은 같은 자리에 있는 것끼리 모두 같을 때에만 같다.
+            </li>
+            <li>
+                집합과 함수에는 '현대초성', '합치기'처럼 한글 이름을 붙인다.
+                집합의 원소의 개수는 <math><mrow><mi>n</mi><mo>(</mo><mi>현대초성</mi><mo>)</mo></mrow></math>처럼 쓴다.
+            </li>
+        </ul>
 
         <h2>1&ensp;음절과 수</h2>
 
         <p>
-            현대 한글의 초성 19자의 집합을 <math><mrow><mi>현대초성</mi></mrow></math>, 중성 21자의 집합을 <math><mrow><mi>현대중성</mi></mrow></math>, 받침 '없음'을 포함한 종성 28자의 집합을 <math><mrow><mi>현대종성</mi></mrow></math>이라 하자.
-            각 자모에 사전 순서대로 0부터 번호를 붙이는 함수를
+            현대 한글에는 초성 19자, 중성 21자, 종성 27자가 있다.
+            받침이 없는 것도 '없음'이라는 종성 하나로 치면 종성은 28가지가 된다.
+            이 세 집합을 각각 <math><mrow><mi>현대초성</mi></mrow></math>, <math><mrow><mi>현대중성</mi></mrow></math>, <math><mrow><mi>현대종성</mi></mrow></math>이라 하자.
+            자모마다 사전 순서대로 0번부터 번호를 매기는 함수를 다음과 같이 둔다.
         </p>
             <math display="block">
                 <mrow><mrow><mi>초성번호</mi><mo>:</mo><mi>현대초성</mi><mo>→</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>18</mn><mo>}</mo><mo>,</mo></mrow><mspace width="1em" /><mrow><mi>중성번호</mi><mo>:</mo><mi>현대중성</mi><mo>→</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>20</mn><mo>}</mo><mo>,</mo></mrow><mspace width="1em" /><mrow><mi>종성번호</mi><mo>:</mo><mi>현대종성</mi><mo>→</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>27</mn><mo>}</mo></mrow></mrow>
             </math>
         <p>
-            이라 하자. 곧 <math><mrow><mi>초성번호</mi><mo>(</mo><mi mathvariant="normal">ᄀ</mi><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>, <math><mrow><mi>초성번호</mi><mo>(</mo><mi mathvariant="normal">ᄁ</mi><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math>, …, <math><mrow><mi>초성번호</mi><mo>(</mo><mi mathvariant="normal">ᄒ</mi><mo>)</mo><mo>=</mo><mn>18</mn></mrow></math>이고, <math><mrow><mi>중성번호</mi><mo>(</mo><mi mathvariant="normal">ᅡ</mi><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>, …, <math><mrow><mi>중성번호</mi><mo>(</mo><mi mathvariant="normal">ᅵ</mi><mo>)</mo><mo>=</mo><mn>20</mn></mrow></math>이며, <math><mrow><mi>종성번호</mi><mo>(</mo><mtext>없음</mtext><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>, <math><mrow><mi>종성번호</mi><mo>(</mo><mi mathvariant="normal">ᆨ</mi><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math>, …, <math><mrow><mi>종성번호</mi><mo>(</mo><mi mathvariant="normal">ᇂ</mi><mo>)</mo><mo>=</mo><mn>27</mn></mrow></math>이다.
-            세 함수는 모두 일대일대응이므로 역함수 <math><mrow><msup><mi>초성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>, <math><mrow><msup><mi>중성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>, <math><mrow><msup><mi>종성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>이 있다.
-            음절은 초성, 중성, 종성의 순서쌍으로 나타낸다. 현대 음절 전체의 집합은
+            예를 들어 <math><mrow><mi>초성번호</mi><mo>(</mo><mi mathvariant="normal">ᄀ</mi><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>, <math><mrow><mi>초성번호</mi><mo>(</mo><mi mathvariant="normal">ᄁ</mi><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math>, …, <math><mrow><mi>초성번호</mi><mo>(</mo><mi mathvariant="normal">ᄒ</mi><mo>)</mo><mo>=</mo><mn>18</mn></mrow></math>이고, <math><mrow><mi>중성번호</mi><mo>(</mo><mi mathvariant="normal">ᅡ</mi><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>, …, <math><mrow><mi>중성번호</mi><mo>(</mo><mi mathvariant="normal">ᅵ</mi><mo>)</mo><mo>=</mo><mn>20</mn></mrow></math>이며, <math><mrow><mi>종성번호</mi><mo>(</mo><mtext>없음</mtext><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>, <math><mrow><mi>종성번호</mi><mo>(</mo><mi mathvariant="normal">ᆨ</mi><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math>, …, <math><mrow><mi>종성번호</mi><mo>(</mo><mi mathvariant="normal">ᇂ</mi><mo>)</mo><mo>=</mo><mn>27</mn></mrow></math>이다.
+            세 함수는 모두 일대일대응이므로, 번호에서 자모를 되찾는 역함수 <math><mrow><msup><mi>초성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>, <math><mrow><msup><mi>중성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>, <math><mrow><msup><mi>종성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math>이 있다.
+        </p>
+        <p>
+            음절 하나는 초성, 중성, 종성의 순서쌍으로 나타낸다. 예를 들어 '한'은 <math><mrow><mo>(</mo><mi mathvariant="normal">ᄒ</mi><mo>,</mo><mi mathvariant="normal">ᅡ</mi><mo>,</mo><mi mathvariant="normal">ᆫ</mi><mo>)</mo></mrow></math>이고, '가'는 <math><mrow><mo>(</mo><mi mathvariant="normal">ᄀ</mi><mo>,</mo><mi mathvariant="normal">ᅡ</mi><mo>,</mo><mtext>없음</mtext><mo>)</mo></mrow></math>이다.
+            현대 음절 전체의 집합은
         </p>
             <math display="block">
                 <mrow><mi>현대음절</mi><mo>=</mo><mo>{</mo><mo>(</mo><mi>i</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>f</mi><mo>)</mo><mo>|</mo><mi>i</mi><mo>∈</mo><mi>현대초성</mi><mo>,</mo><mi>m</mi><mo>∈</mo><mi>현대중성</mi><mo>,</mo><mi>f</mi><mo>∈</mo><mi>현대종성</mi><mo>}</mo></mrow>
             </math>
         <p>
             이고, 곱의 법칙에 의해 <math><mrow><mi>n</mi><mo>(</mo><mi>현대음절</mi><mo>)</mo><mo>=</mo><mn>19</mn><mo>×</mo><mn>21</mn><mo>×</mo><mn>28</mn><mo>=</mo><mn>11172</mn></mrow></math>이다.
-            컴퓨터는 현대 한글 음절 11172자를 '가'부터 '힣'까지 차례로 늘어놓고 0부터 번호를 붙여 저장한다.
-            이 번호의 집합을 <math><mrow><mi>음절번호</mi><mo>=</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>11171</mn><mo>}</mo></mrow></math>이라 하자.
+            컴퓨터는 이 11172자를 '가'부터 '힣'까지 차례로 늘어놓고, 0번부터 번호를 붙여 저장한다.
+            이 번호 전체의 집합을 <math><mrow><mi>음절번호</mi><mo>=</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>11171</mn><mo>}</mo></mrow></math>이라 하자.
         </p>
 
         <p>
-            증명에는 다음 사실을 쓴다.
+            증명에는 나눗셈의 다음 성질을 쓴다.
             <b>나눗셈.</b> 0 이상의 정수 <math><mrow><mi>n</mi></mrow></math>과 자연수 <math><mrow><mi>d</mi></mrow></math>에 대하여 <math><mrow><mi>n</mi><mo>=</mo><mi>d</mi><mi>q</mi><mo>+</mo><mi>r</mi></mrow></math>, <math><mrow><mn>0</mn><mo>≤</mo><mi>r</mi><mo>&lt;</mo><mi>d</mi></mrow></math>를 만족하는 정수 <math><mrow><mi>q</mi></mrow></math>, <math><mrow><mi>r</mi></mrow></math>는 단 한 쌍뿐이고,
             이 <math><mrow><mi>q</mi></mrow></math>와 <math><mrow><mi>r</mi></mrow></math>를 각각 <math><mrow><mi>n</mi></mrow></math>을 <math><mrow><mi>d</mi></mrow></math>로 나눈 몫과 나머지라고 한다.
         </p>
 
         <div class="statement">
             <p>
-                <b>정의 1.</b> 음절을 합치는 함수 <math><mrow><mi>합치기</mi></mrow></math>와 쪼개는 함수 <math><mrow><mi>쪼개기</mi></mrow></math>를 다음과 같이 정한다.
+                <b>정의 1.</b> 초성, 중성, 종성을 합쳐 음절의 번호를 내는 함수 <math><mrow><mi>합치기</mi></mrow></math>를 다음과 같이 정한다.
             </p>
             <math display="block">
                 <mrow><mi>합치기</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>f</mi><mo>)</mo><mo>=</mo><mn>28</mn><mo>×</mo><mo>(</mo><mn>21</mn><mo>×</mo><mi>초성번호</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>+</mo><mi>중성번호</mi><mo>(</mo><mi>m</mi><mo>)</mo><mo>)</mo><mo>+</mo><mi>종성번호</mi><mo>(</mo><mi>f</mi><mo>)</mo></mrow>
             </math>
             <p>
+                거꾸로 번호를 초성, 중성, 종성으로 쪼개는 함수 <math><mrow><mi>쪼개기</mi></mrow></math>는 나눗셈으로 정한다.
                 <math><mrow><mi>n</mi><mo>∈</mo><mi>음절번호</mi></mrow></math>를 28로 나눈 몫을 <math><mrow><mi>q</mi></mrow></math>, 나머지를 <math><mrow><mi>z</mi></mrow></math>라 하고, <math><mrow><mi>q</mi></mrow></math>를 다시 21로 나눈 몫을 <math><mrow><mi>x</mi></mrow></math>, 나머지를 <math><mrow><mi>y</mi></mrow></math>라 할 때
             </p>
             <math display="block">
                 <mrow><mi>쪼개기</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mo>(</mo><msup><mi>초성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mi>x</mi><mo>)</mo><mo>,</mo><msup><mi>중성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mi>y</mi><mo>)</mo><mo>,</mo><msup><mi>종성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mi>z</mi><mo>)</mo><mo>)</mo></mrow>
             </math>
             <p>
-                이다. 정리 1의 증명 (다)에서 보듯이 <math><mrow><mi>x</mi><mo>≤</mo><mn>18</mn></mrow></math>, <math><mrow><mi>y</mi><mo>≤</mo><mn>20</mn></mrow></math>, <math><mrow><mi>z</mi><mo>≤</mo><mn>27</mn></mrow></math>이므로 이 정의에는 뜻이 있다.
+                이다. 정리 1의 증명 (다)에서 보이듯이 <math><mrow><mi>x</mi><mo>≤</mo><mn>18</mn></mrow></math>, <math><mrow><mi>y</mi><mo>≤</mo><mn>20</mn></mrow></math>, <math><mrow><mi>z</mi><mo>≤</mo><mn>27</mn></mrow></math>이므로 세 역함수의 값은 언제나 정해진다.
             </p>
         </div>
 
         <p>
-            <b>예.</b> '한'은 <math><mrow><mo>(</mo><mi mathvariant="normal">ᄒ</mi><mo>,</mo><mi mathvariant="normal">ᅡ</mi><mo>,</mo><mi mathvariant="normal">ᆫ</mi><mo>)</mo></mrow></math>이고 <math><mrow><mi>초성번호</mi><mo>(</mo><mi mathvariant="normal">ᄒ</mi><mo>)</mo><mo>=</mo><mn>18</mn></mrow></math>, <math><mrow><mi>중성번호</mi><mo>(</mo><mi mathvariant="normal">ᅡ</mi><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>, <math><mrow><mi>종성번호</mi><mo>(</mo><mi mathvariant="normal">ᆫ</mi><mo>)</mo><mo>=</mo><mn>4</mn></mrow></math>이다.
+            <b>예.</b> '한'에서 <math><mrow><mi>초성번호</mi><mo>(</mo><mi mathvariant="normal">ᄒ</mi><mo>)</mo><mo>=</mo><mn>18</mn></mrow></math>, <math><mrow><mi>중성번호</mi><mo>(</mo><mi mathvariant="normal">ᅡ</mi><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>, <math><mrow><mi>종성번호</mi><mo>(</mo><mi mathvariant="normal">ᆫ</mi><mo>)</mo><mo>=</mo><mn>4</mn></mrow></math>이다.
             <math><mrow><mi>합치기</mi><mo>(</mo><mi mathvariant="normal">ᄒ</mi><mo>,</mo><mi mathvariant="normal">ᅡ</mi><mo>,</mo><mi mathvariant="normal">ᆫ</mi><mo>)</mo><mo>=</mo><mn>28</mn><mo>×</mo><mo>(</mo><mn>21</mn><mo>×</mo><mn>18</mn><mo>+</mo><mn>0</mn><mo>)</mo><mo>+</mo><mn>4</mn><mo>=</mo><mn>10588</mn></mrow></math>이므로 '한'은 10588번 글자이다.
             거꾸로 <math><mrow><mn>10588</mn><mo>=</mo><mn>28</mn><mo>×</mo><mn>378</mn><mo>+</mo><mn>4</mn></mrow></math>이고 <math><mrow><mn>378</mn><mo>=</mo><mn>21</mn><mo>×</mo><mn>18</mn><mo>+</mo><mn>0</mn></mrow></math>이므로 <math><mrow><mi>쪼개기</mi><mo>(</mo><mn>10588</mn><mo>)</mo><mo>=</mo><mo>(</mo><msup><mi>초성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mn>18</mn><mo>)</mo><mo>,</mo><msup><mi>중성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mn>0</mn><mo>)</mo><mo>,</mo><msup><mi>종성번호</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mn>4</mn><mo>)</mo><mo>)</mo><mo>=</mo><mo>(</mo><mi mathvariant="normal">ᄒ</mi><mo>,</mo><mi mathvariant="normal">ᅡ</mi><mo>,</mo><mi mathvariant="normal">ᆫ</mi><mo>)</mo></mrow></math>이다.
         </p>
@@ -136,25 +150,29 @@
                 <math><mrow><mi>합치기</mi><mo>(</mo><mi>쪼개기</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo><mo>=</mo><mn>28</mn><mo>×</mo><mo>(</mo><mn>21</mn><mi>x</mi><mo>+</mo><mi>y</mi><mo>)</mo><mo>+</mo><mi>z</mi><mo>=</mo><mi>n</mi></mrow></math>이다.
             </p>
             <p>
-                (나)에 의해 <math><mrow><mi>합치기</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><mi>합치기</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>이면 <math><mrow><mi>s</mi><mo>=</mo><mi>쪼개기</mi><mo>(</mo><mi>합치기</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>)</mo><mo>=</mo><mi>쪼개기</mi><mo>(</mo><mi>합치기</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>)</mo><mo>=</mo><mi>t</mi></mrow></math>이므로 <math><mrow><mi>합치기</mi></mrow></math>는 일대일함수이다.
-                (다)에 의해 <math><mrow><mi>음절번호</mi></mrow></math>의 모든 원소 <math><mrow><mi>n</mi></mrow></math>은 <math><mrow><mi>합치기</mi><mo>(</mo><mi>쪼개기</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></mrow></math>으로 <math><mrow><mi>합치기</mi></mrow></math>의 값이 되므로 <math><mrow><mi>합치기</mi></mrow></math>의 치역은 <math><mrow><mi>음절번호</mi></mrow></math>이다.
+                (나)에 의해 <math><mrow><mi>합치기</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><mi>합치기</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>이면 <math><mrow><mi>s</mi><mo>=</mo><mi>쪼개기</mi><mo>(</mo><mi>합치기</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>)</mo><mo>=</mo><mi>쪼개기</mi><mo>(</mo><mi>합치기</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>)</mo><mo>=</mo><mi>t</mi></mrow></math>이다. 곧 서로 다른 음절은 서로 다른 번호를 받으므로 <math><mrow><mi>합치기</mi></mrow></math>는 일대일함수이다.
+                (다)에 의해 <math><mrow><mi>음절번호</mi></mrow></math>의 어떤 번호 <math><mrow><mi>n</mi></mrow></math>도 음절 <math><mrow><mi>쪼개기</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></math>의 번호이다. 곧 <math><mrow><mi>합치기</mi></mrow></math>의 치역은 <math><mrow><mi>음절번호</mi></mrow></math> 전체이다.
                 따라서 <math><mrow><mi>합치기</mi></mrow></math>는 일대일대응이다. 또 (다)에서 <math><mrow><mi>합치기</mi><mo>(</mo><mi>쪼개기</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo><mo>=</mo><mi>n</mi></mrow></math>이므로 역함수의 정의에 의해 <math><mrow><msup><mi>합치기</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mi>쪼개기</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></math>이다.
             </p>
         </div>
 
         <p>
-            이 정리는 어떤 음절도 분해와 합성을 거치면서 다른 글자로 바뀌거나 사라지지 않음을 뜻한다.
-            저장소의 검사는 위의 식 자체를 확인하고, 변환기의 합성이
-            <math><mi>합치기</mi></math>와 같은 값을 내는지, 분해했다 합친 음절이 원래 음절인지를 확인한다.
-            합성이 <math><mi>합치기</mi></math>이고 분해한 뒤 합성하면 제자리이므로, 변환기의 분해는 <math><msup><mi>합치기</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></math>, 곧 <math><mi>쪼개기</mi></math>와 같다.
+            쉽게 말해, 어떤 음절도 쪼갰다가 다시 합치면 원래 글자로 돌아온다.
+            중간에 다른 글자로 바뀌거나 사라지는 일은 없다.
+        </p>
+        <p>
+            저장소의 검사는 먼저 위의 두 식이 11172자 모두에서 맞는지 계산해 본다.
+            다음으로 실제 변환기에 두 가지를 넣어 본다.
+            초성, 중성, 종성을 따로 넣으면 <math><mi>합치기</mi></math>가 가리키는 글자가 나오는지, 그리고 완성된 글자를 넣으면 같은 글자가 그대로 나오는지이다.
+            변환기의 합성이 <math><mi>합치기</mi></math>와 같고 쪼갰다 합치면 제자리로 돌아오므로, 변환기의 분해는 <math><msup><mi>합치기</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></math>, 곧 <math><mi>쪼개기</mi></math>와 같다.
         </p>
 
         <h2>2&ensp;옛 자모의 치환</h2>
 
         <p>
             옛한글에는 현대 한글에 없는 자모가 있다.
-            변환기는 표 1의 규칙표에 따라 그런 자모를 현대 자모로 바꾸고, 표에 없는 자모는 그대로 둔다.
-            받침 <span class="jamo">ᇹ</span>은 소리 없이 사라지므로 '없음'으로 바꾼다.
+            변환기는 표 1에 따라 이런 자모를 현대 자모로 바꾸고, 표에 없는 자모는 그대로 둔다.
+            받침 <span class="jamo">ᇹ</span>은 읽을 때 소리가 나지 않으므로 '받침 없음'으로 바꾼다.
         </p>
         <table>
             <thead><tr><th>옛 자모</th><th>바꾼 자모</th></tr></thead>
@@ -183,10 +201,10 @@
         <div class="statement">
             <p>
                 <b>정의 2.</b>
-                받침 '없음'을 포함한 자모 전체의 집합을 <math><mrow><mi>모든자모</mi></mrow></math>라 하자.
-                규칙표의 왼쪽 열에 나오는 초성, 중성, 종성의 집합을 각각 <math><mrow><mi>바뀌는초성</mi></mrow></math>, <math><mrow><mi>바뀌는중성</mi></mrow></math>, <math><mrow><mi>바뀌는종성</mi></mrow></math>이라 하면 <math><mrow><mi>n</mi><mo>(</mo><mi>바뀌는초성</mi><mo>)</mo><mo>=</mo><mn>10</mn></mrow></math>, <math><mrow><mi>n</mi><mo>(</mo><mi>바뀌는중성</mi><mo>)</mo><mo>=</mo><mn>3</mn></mrow></math>, <math><mrow><mi>n</mi><mo>(</mo><mi>바뀌는종성</mi><mo>)</mo><mo>=</mo><mn>4</mn></mrow></math>이다.
-                <math><mrow><mi>바뀌는자모</mi><mo>=</mo><mi>바뀌는초성</mi><mo>∪</mo><mi>바뀌는중성</mi><mo>∪</mo><mi>바뀌는종성</mi></mrow></math>이라 하고, 규칙표가 정하는 함수를 <math><mrow><mi>규칙</mi><mo>:</mo><mi>바뀌는자모</mi><mo>→</mo><mi>모든자모</mi></mrow></math>라 하자.
-                치환 함수 <math><mrow><mi>바꾸기</mi><mo>:</mo><mi>모든자모</mi><mo>→</mo><mi>모든자모</mi></mrow></math>를 다음과 같이 정한다.
+                받침 '없음'까지 포함하여 자모 전체의 집합을 <math><mrow><mi>모든자모</mi></mrow></math>라 하자.
+                표 1의 왼쪽 열, 곧 바뀌는 옛 자모 가운데 초성, 중성, 종성의 집합을 각각 <math><mrow><mi>바뀌는초성</mi></mrow></math>, <math><mrow><mi>바뀌는중성</mi></mrow></math>, <math><mrow><mi>바뀌는종성</mi></mrow></math>이라 하면 <math><mrow><mi>n</mi><mo>(</mo><mi>바뀌는초성</mi><mo>)</mo><mo>=</mo><mn>10</mn></mrow></math>, <math><mrow><mi>n</mi><mo>(</mo><mi>바뀌는중성</mi><mo>)</mo><mo>=</mo><mn>3</mn></mrow></math>, <math><mrow><mi>n</mi><mo>(</mo><mi>바뀌는종성</mi><mo>)</mo><mo>=</mo><mn>4</mn></mrow></math>이다.
+                이 셋을 합친 집합을 <math><mrow><mi>바뀌는자모</mi><mo>=</mo><mi>바뀌는초성</mi><mo>∪</mo><mi>바뀌는중성</mi><mo>∪</mo><mi>바뀌는종성</mi></mrow></math>이라 하고, 표 1의 대응을 함수 <math><mrow><mi>규칙</mi><mo>:</mo><mi>바뀌는자모</mi><mo>→</mo><mi>모든자모</mi></mrow></math>로 나타낸다.
+                치환 함수 <math><mrow><mi>바꾸기</mi><mo>:</mo><mi>모든자모</mi><mo>→</mo><mi>모든자모</mi></mrow></math>는 표에 있는 자모는 규칙대로 바꾸고, 표에 없는 자모는 그대로 둔다.
             </p>
                 <math display="block">
                     <mrow>
@@ -198,14 +216,15 @@
                     </mrow>
                 </math>
             <p>
-                음절에 대해서는 초성, 중성, 종성을 각각 치환한다. 곧 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>f</mi><mo>)</mo><mo>=</mo><mo>(</mo><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>,</mo><mi>바꾸기</mi><mo>(</mo><mi>m</mi><mo>)</mo><mo>,</mo><mi>바꾸기</mi><mo>(</mo><mi>f</mi><mo>)</mo><mo>)</mo></mrow></math>이다.
+                음절은 초성, 중성, 종성을 따로따로 치환한다. 곧 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>f</mi><mo>)</mo><mo>=</mo><mo>(</mo><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>,</mo><mi>바꾸기</mi><mo>(</mo><mi>m</mi><mo>)</mo><mo>,</mo><mi>바꾸기</mi><mo>(</mo><mi>f</mi><mo>)</mo><mo>)</mo></mrow></math>이다.
             </p>
         </div>
 
         <div class="statement">
             <p>
                 <b>보조정리.</b>
-                <math><mrow><mi>규칙</mi></mrow></math>의 치역을 <math><mrow><mi>규칙</mi><mo>(</mo><mi>바뀌는자모</mi><mo>)</mo></mrow></math>라 할 때 <math><mrow><mi>규칙</mi><mo>(</mo><mi>바뀌는자모</mi><mo>)</mo><mo>∩</mo><mi>바뀌는자모</mi><mo>=</mo><mi>∅</mi></mrow></math>이면, 모든 <math><mrow><mi>x</mi><mo>∈</mo><mi>모든자모</mi></mrow></math>에 대하여 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>바꾸기</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>=</mo><mi>바꾸기</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>이다.
+                <math><mrow><mi>규칙</mi></mrow></math>의 치역을 <math><mrow><mi>규칙</mi><mo>(</mo><mi>바뀌는자모</mi><mo>)</mo></mrow></math>라 하자.
+                규칙으로 바꾼 자모가 다시 바뀌는 자모가 아니라면, 곧 <math><mrow><mi>규칙</mi><mo>(</mo><mi>바뀌는자모</mi><mo>)</mo><mo>∩</mo><mi>바뀌는자모</mi><mo>=</mo><mi>∅</mi></mrow></math>이면, 모든 <math><mrow><mi>x</mi><mo>∈</mo><mi>모든자모</mi></mrow></math>에 대하여 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>바꾸기</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>=</mo><mi>바꾸기</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>이다.
             </p>
         </div>
 
@@ -226,29 +245,39 @@
 
         <div class="proof">
             <p>
-                규칙표의 오른쪽 열을 보면 <math><mrow><mi>규칙</mi><mo>(</mo><mi>바뀌는자모</mi><mo>)</mo><mo>=</mo><mo>{</mo><mi mathvariant="normal">ᄋ</mi><mo>,</mo><mi mathvariant="normal">ᄊ</mi><mo>,</mo><mi mathvariant="normal">ᄈ</mi><mo>,</mo><mi mathvariant="normal">ᄁ</mi><mo>,</mo><mi mathvariant="normal">ᄄ</mi><mo>,</mo><mi mathvariant="normal">ᄍ</mi><mo>,</mo><mi mathvariant="normal">ᅡ</mi><mo>,</mo><mi mathvariant="normal">ᅣ</mi><mo>,</mo><mi mathvariant="normal">ᅢ</mi><mo>,</mo><mi mathvariant="normal">ᆺ</mi><mo>,</mo><mi mathvariant="normal">ᆼ</mi><mo>,</mo><mi mathvariant="normal">ᆯ</mi><mo>,</mo><mtext>없음</mtext><mo>}</mo></mrow></math>이고,
+                표 1의 오른쪽 열을 보면 <math><mrow><mi>규칙</mi><mo>(</mo><mi>바뀌는자모</mi><mo>)</mo><mo>=</mo><mo>{</mo><mi mathvariant="normal">ᄋ</mi><mo>,</mo><mi mathvariant="normal">ᄊ</mi><mo>,</mo><mi mathvariant="normal">ᄈ</mi><mo>,</mo><mi mathvariant="normal">ᄁ</mi><mo>,</mo><mi mathvariant="normal">ᄄ</mi><mo>,</mo><mi mathvariant="normal">ᄍ</mi><mo>,</mo><mi mathvariant="normal">ᅡ</mi><mo>,</mo><mi mathvariant="normal">ᅣ</mi><mo>,</mo><mi mathvariant="normal">ᅢ</mi><mo>,</mo><mi mathvariant="normal">ᆺ</mi><mo>,</mo><mi mathvariant="normal">ᆼ</mi><mo>,</mo><mi mathvariant="normal">ᆯ</mi><mo>,</mo><mtext>없음</mtext><mo>}</mo></mrow></math>이고,
                 이 13개의 원소는 어느 것도 왼쪽 열에 나오지 않는다. 곧 <math><mrow><mi>규칙</mi><mo>(</mo><mi>바뀌는자모</mi><mo>)</mo><mo>∩</mo><mi>바뀌는자모</mi><mo>=</mo><mi>∅</mi></mrow></math>이다.
-                보조정리에 의해 자모 하나하나에 대하여 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>바꾸기</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>=</mo><mi>바꾸기</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>이고,
-                음절의 치환은 초성, 중성, 종성을 따로 치환하는 것이므로 음절에 대해서도 성립한다.
+                따라서 보조정리에 의해 자모 하나하나에 대하여 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>바꾸기</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo><mo>=</mo><mi>바꾸기</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>이고,
+                음절의 치환은 초성, 중성, 종성을 따로 치환하는 것이므로 음절에 대해서도 같은 식이 성립한다.
             </p>
         </div>
 
         <p>
-            이 정리는 음절 하나를 변환한 결과가 이미 완전한 현대 표기임을 뜻한다.
+            쉽게 말해, 한 번 변환한 음절에는 더 바꿀 옛 자모가 남지 않는다.
             연음까지 거친 글 전체에 대해서는 5절의 정리 6에서 다룬다.
-            저장소의 검사는 현대 자모와 규칙표가 다루는 자모로 만든 음절 29 × 24 × 32 = 22272가지를 모두 두 번씩 변환하여 결과가 같은지 확인한다.
+            저장소의 검사는 현대 자모와 표 1의 자모로 만들 수 있는 음절 29 × 24 × 32 = 22272가지를 모두 두 번씩 변환해 보고, 두 결과가 같은지 확인한다.
         </p>
 
         <h2>3&ensp;변환할 수 있는 음절</h2>
 
         <p>
-            유니코드의 한글 자모 영역(U+1100–U+11FF)에는 채움 문자를 빼고 옛한글까지 포함한 초성 95자, 중성 71자, 종성 88자가 있고,
-            변환기는 이 가운데 일부만 현대 한글로 바꿀 수 있다.
-            이 초성 전체의 집합을 <math><mrow><mi>모든초성</mi></mrow></math>, 중성 전체의 집합을 <math><mrow><mi>모든중성</mi></mrow></math>, 받침 '없음'을 포함한 종성 전체의 집합을 <math><mrow><mi>모든종성</mi></mrow></math>이라 하면
-            <math><mrow><mi>n</mi><mo>(</mo><mi>모든초성</mi><mo>)</mo><mo>=</mo><mn>95</mn></mrow></math>, <math><mrow><mi>n</mi><mo>(</mo><mi>모든중성</mi><mo>)</mo><mo>=</mo><mn>71</mn></mrow></math>, <math><mrow><mi>n</mi><mo>(</mo><mi>모든종성</mi><mo>)</mo><mo>=</mo><mn>89</mn></mrow></math>이고, <math><mrow><mi>현대초성</mi><mo>⊂</mo><mi>모든초성</mi></mrow></math>, <math><mrow><mi>현대중성</mi><mo>⊂</mo><mi>모든중성</mi></mrow></math>, <math><mrow><mi>현대종성</mi><mo>⊂</mo><mi>모든종성</mi></mrow></math>이다.
-            또 <math><mrow><mi>바뀌는초성</mi><mo>⊂</mo><mi>모든초성</mi></mrow></math>, <math><mrow><mi>바뀌는중성</mi><mo>⊂</mo><mi>모든중성</mi></mrow></math>, <math><mrow><mi>바뀌는종성</mi><mo>⊂</mo><mi>모든종성</mi></mrow></math>이고, 규칙표의 왼쪽 열에는 현대 자모가 없으므로 <math><mrow><mi>현대초성</mi><mo>∩</mo><mi>바뀌는초성</mi><mo>=</mo><mi>∅</mi></mrow></math>, <math><mrow><mi>현대중성</mi><mo>∩</mo><mi>바뀌는중성</mi><mo>=</mo><mi>∅</mi></mrow></math>, <math><mrow><mi>현대종성</mi><mo>∩</mo><mi>바뀌는종성</mi><mo>=</mo><mi>∅</mi></mrow></math>이다.
-            이 영역의 자모로 만들 수 있는 음절 전체의 집합을 <math><mrow><mi>모든음절</mi><mo>=</mo><mo>{</mo><mo>(</mo><mi>i</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>f</mi><mo>)</mo><mo>|</mo><mi>i</mi><mo>∈</mo><mi>모든초성</mi><mo>,</mo><mi>m</mi><mo>∈</mo><mi>모든중성</mi><mo>,</mo><mi>f</mi><mo>∈</mo><mi>모든종성</mi><mo>}</mo></mrow></math>이라 하자.
+            유니코드의 한글 자모 영역(U+1100–U+11FF)에는 옛한글까지 합쳐 초성 95자, 중성 71자, 종성 88자가 있다. 여기서 채움 문자는 뺀다.
+            변환기는 이 가운데 일부만 현대 한글로 바꿀 수 있는데, 이 절에서는 어떤 음절을 바꿀 수 있는지 정확히 밝힌다.
         </p>
+        <p>
+            이 영역의 초성 전체의 집합을 <math><mrow><mi>모든초성</mi></mrow></math>, 중성 전체의 집합을 <math><mrow><mi>모든중성</mi></mrow></math>, 받침 '없음'을 포함한 종성 전체의 집합을 <math><mrow><mi>모든종성</mi></mrow></math>이라 하면
+            <math><mrow><mi>n</mi><mo>(</mo><mi>모든초성</mi><mo>)</mo><mo>=</mo><mn>95</mn></mrow></math>, <math><mrow><mi>n</mi><mo>(</mo><mi>모든중성</mi><mo>)</mo><mo>=</mo><mn>71</mn></mrow></math>, <math><mrow><mi>n</mi><mo>(</mo><mi>모든종성</mi><mo>)</mo><mo>=</mo><mn>89</mn></mrow></math>이다.
+            이 영역의 자모로 만들 수 있는 음절 전체의 집합을 <math><mrow><mi>모든음절</mi><mo>=</mo><mo>{</mo><mo>(</mo><mi>i</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>f</mi><mo>)</mo><mo>|</mo><mi>i</mi><mo>∈</mo><mi>모든초성</mi><mo>,</mo><mi>m</mi><mo>∈</mo><mi>모든중성</mi><mo>,</mo><mi>f</mi><mo>∈</mo><mi>모든종성</mi><mo>}</mo></mrow></math>이라 하자.
+            다음 두 사실은 정의에서 바로 나온다.
+        </p>
+        <ul>
+            <li>
+                현대 자모와 표 1의 옛 자모는 모두 이 영역에 있다. 곧 <math><mrow><mi>현대초성</mi><mo>⊂</mo><mi>모든초성</mi></mrow></math>, <math><mrow><mi>현대중성</mi><mo>⊂</mo><mi>모든중성</mi></mrow></math>, <math><mrow><mi>현대종성</mi><mo>⊂</mo><mi>모든종성</mi></mrow></math>이고, <math><mrow><mi>바뀌는초성</mi><mo>⊂</mo><mi>모든초성</mi></mrow></math>, <math><mrow><mi>바뀌는중성</mi><mo>⊂</mo><mi>모든중성</mi></mrow></math>, <math><mrow><mi>바뀌는종성</mi><mo>⊂</mo><mi>모든종성</mi></mrow></math>이다.
+            </li>
+            <li>
+                표 1의 왼쪽 열에는 현대 자모가 없다. 곧 <math><mrow><mi>현대초성</mi><mo>∩</mo><mi>바뀌는초성</mi><mo>=</mo><mi>∅</mi></mrow></math>, <math><mrow><mi>현대중성</mi><mo>∩</mo><mi>바뀌는중성</mi><mo>=</mo><mi>∅</mi></mrow></math>, <math><mrow><mi>현대종성</mi><mo>∩</mo><mi>바뀌는종성</mi><mo>=</mo><mi>∅</mi></mrow></math>이다.
+            </li>
+        </ul>
 
         <div class="statement">
             <p>
@@ -266,34 +295,37 @@
 
         <div class="proof">
             <p>
-                변환기는 치환한 음절 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>f</mi><mo>)</mo></mrow></math>가 <math><mrow><mi>현대음절</mi></mrow></math>에 속할 때에만 <math><mrow><mi>합치기</mi></mrow></math>로 합치고, 그렇지 않으면 오류를 낸다.
-                그러므로 <math><mrow><mi>i</mi><mo>∈</mo><mi>모든초성</mi></mrow></math>에 대하여 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>∈</mo><mi>현대초성</mi></mrow></math>과 <math><mrow><mi>i</mi><mo>∈</mo><mi>현대초성</mi><mo>∪</mo><mi>바뀌는초성</mi></mrow></math>이 서로 필요충분조건임을 보이면 된다.
-                중성과 종성도 같은 방법으로 보인다.
+                변환기는 음절을 치환한 뒤, 치환한 음절 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>f</mi><mo>)</mo></mrow></math>가 <math><mrow><mi>현대음절</mi></mrow></math>에 속할 때에만 <math><mrow><mi>합치기</mi></mrow></math>로 합치고, 그렇지 않으면 오류를 낸다.
+                그러므로 초성에 대해서는, <math><mrow><mi>i</mi><mo>∈</mo><mi>모든초성</mi></mrow></math>에 대하여 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>∈</mo><mi>현대초성</mi></mrow></math>과 <math><mrow><mi>i</mi><mo>∈</mo><mi>현대초성</mi><mo>∪</mo><mi>바뀌는초성</mi></mrow></math>이 서로 필요충분조건임을 보이면 된다.
+                중성과 종성도 같은 방법으로 보일 수 있다. 초성은 다음 세 경우로 나뉜다.
             </p>
             <ul>
                 <li>
-                    <math><mrow><mi>i</mi><mo>∈</mo><mi>현대초성</mi></mrow></math>이면 현대 자모는 규칙표의 왼쪽 열에 없으므로 <math><mrow><mi>i</mi><mo>∉</mo><mi>바뀌는자모</mi></mrow></math>이고, <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>=</mo><mi>i</mi><mo>∈</mo><mi>현대초성</mi></mrow></math>이다.
+                    <math><mrow><mi>i</mi><mo>∈</mo><mi>현대초성</mi></mrow></math>이면, 현대 자모는 표 1의 왼쪽 열에 없으므로 <math><mrow><mi>i</mi><mo>∉</mo><mi>바뀌는자모</mi></mrow></math>이고, <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>=</mo><mi>i</mi><mo>∈</mo><mi>현대초성</mi></mrow></math>이다.
                 </li>
                 <li>
-                    <math><mrow><mi>i</mi><mo>∈</mo><mi>바뀌는초성</mi></mrow></math>이면 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>=</mo><mi>규칙</mi><mo>(</mo><mi>i</mi><mo>)</mo></mrow></math>이고, 규칙표에서 초성 규칙의 오른쪽 열은 모두 현대 초성이므로 <math><mrow><mi>규칙</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>∈</mo><mi>현대초성</mi></mrow></math>이다.
+                    <math><mrow><mi>i</mi><mo>∈</mo><mi>바뀌는초성</mi></mrow></math>이면 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>=</mo><mi>규칙</mi><mo>(</mo><mi>i</mi><mo>)</mo></mrow></math>이다. 표 1에서 초성 규칙의 오른쪽 열은 모두 현대 초성이므로 <math><mrow><mi>규칙</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>∈</mo><mi>현대초성</mi></mrow></math>이다.
                 </li>
                 <li>
-                    <math><mrow><mi>i</mi><mo>∉</mo><mi>현대초성</mi><mo>∪</mo><mi>바뀌는초성</mi></mrow></math>이면, <math><mrow><mi>i</mi></mrow></math>는 초성이므로 중성과 종성의 집합 <math><mrow><mi>바뀌는중성</mi></mrow></math>, <math><mrow><mi>바뀌는종성</mi></mrow></math>에도 속하지 않는다.
+                    <math><mrow><mi>i</mi><mo>∉</mo><mi>현대초성</mi><mo>∪</mo><mi>바뀌는초성</mi></mrow></math>이면, <math><mrow><mi>i</mi></mrow></math>는 초성이므로 <math><mrow><mi>바뀌는중성</mi></mrow></math>이나 <math><mrow><mi>바뀌는종성</mi></mrow></math>에도 속하지 않는다.
                     곧 <math><mrow><mi>i</mi><mo>∉</mo><mi>바뀌는자모</mi></mrow></math>이므로 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>i</mi><mo>)</mo><mo>=</mo><mi>i</mi><mo>∉</mo><mi>현대초성</mi></mrow></math>이다.
                 </li>
             </ul>
             <p>
-                종성에서는 <math><mrow><mi>규칙</mi><mo>(</mo><mi mathvariant="normal">ᇹ</mi><mo>)</mo><mo>=</mo><mtext>없음</mtext></mrow></math>이고 '없음'은 <math><mrow><mi>현대종성</mi></mrow></math>의 원소이므로 같은 논리가 성립한다.
-                원소의 개수는 <math><mrow><mi>현대초성</mi><mo>∩</mo><mi>바뀌는초성</mi><mo>=</mo><mi>∅</mi></mrow></math>이므로 <math><mrow><mi>n</mi><mo>(</mo><mi>현대초성</mi><mo>∪</mo><mi>바뀌는초성</mi><mo>)</mo><mo>=</mo><mi>n</mi><mo>(</mo><mi>현대초성</mi><mo>)</mo><mo>+</mo><mi>n</mi><mo>(</mo><mi>바뀌는초성</mi><mo>)</mo><mo>=</mo><mn>19</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>29</mn></mrow></math>이고,
+                종성에서는 <math><mrow><mi>규칙</mi><mo>(</mo><mi mathvariant="normal">ᇹ</mi><mo>)</mo><mo>=</mo><mtext>없음</mtext></mrow></math>이고 '없음'은 <math><mrow><mi>현대종성</mi></mrow></math>의 원소이므로, 종성에서도 같은 논리가 성립한다.
+            </p>
+            <p>
+                원소의 개수를 세어 보자. <math><mrow><mi>현대초성</mi><mo>∩</mo><mi>바뀌는초성</mi><mo>=</mo><mi>∅</mi></mrow></math>이므로 <math><mrow><mi>n</mi><mo>(</mo><mi>현대초성</mi><mo>∪</mo><mi>바뀌는초성</mi><mo>)</mo><mo>=</mo><mi>n</mi><mo>(</mo><mi>현대초성</mi><mo>)</mo><mo>+</mo><mi>n</mi><mo>(</mo><mi>바뀌는초성</mi><mo>)</mo><mo>=</mo><mn>19</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>29</mn></mrow></math>이고,
                 같은 방법으로 <math><mrow><mi>n</mi><mo>(</mo><mi>현대중성</mi><mo>∪</mo><mi>바뀌는중성</mi><mo>)</mo><mo>=</mo><mn>21</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>24</mn></mrow></math>, <math><mrow><mi>n</mi><mo>(</mo><mi>현대종성</mi><mo>∪</mo><mi>바뀌는종성</mi><mo>)</mo><mo>=</mo><mn>28</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>32</mn></mrow></math>이다.
                 곱의 법칙에 의해 <math><mrow><mi>n</mi><mo>(</mo><mi>변환음절</mi><mo>)</mo><mo>=</mo><mn>29</mn><mo>×</mo><mn>24</mn><mo>×</mo><mn>32</mn><mo>=</mo><mn>22272</mn></mrow></math>이다.
             </p>
         </div>
 
         <p>
-            이 정리는 변환기가 지원하는 글자의 범위를 빈틈없이 정한다.
-            저장소의 검사는 옛한글 자모로 만들 수 있는 95 × 71 × 89 = 600305가지 음절을 모두 변환기에 넣어서,
-            정리가 변환된다고 한 음절은 정리가 말한 글자로 변환되고 나머지는 모두 오류로 거절되는지 확인한다.
+            쉽게 말해, 변환기가 받아들이는 글자의 범위가 빈틈없이 정해진다.
+            범위 안의 음절은 반드시 변환되고, 범위 밖의 음절은 반드시 오류가 난다.
+            저장소의 검사는 이 영역의 자모로 만들 수 있는 95 × 71 × 89 = 600305가지 음절을 모두 변환기에 넣는다.
+            그리고 <math><mi>변환음절</mi></math>에 속하는 음절에서는 정리가 말한 글자가 나오는지, 나머지 음절은 오류로 거절되는지 확인한다.
         </p>
 
         <h2>4&ensp;연음</h2>
@@ -347,9 +379,12 @@
             <p>
                 <b>정의 3.</b>
                 표 2에 나오는 받침 26자의 집합을 <math><mrow><mi>연음받침</mi></mrow></math>이라 하자.
-                받침 <math><mrow><mi>f</mi><mo>∈</mo><mi>연음받침</mi></mrow></math>에 대하여 표 2의 넘어가는 초성과 남는 받침을 각각 <math><mrow><mi>넘어가는초성</mi><mo>(</mo><mi>f</mi><mo>)</mo></mrow></math>, <math><mrow><mi>남는받침</mi><mo>(</mo><mi>f</mi><mo>)</mo></mrow></math>라 하여 두 함수 <math><mrow><mi>넘어가는초성</mi><mo>:</mo><mi>연음받침</mi><mo>→</mo><mi>모든자모</mi></mrow></math>, <math><mrow><mi>남는받침</mi><mo>:</mo><mi>연음받침</mi><mo>→</mo><mi>모든자모</mi></mrow></math>를 정한다.
-                홑받침에서는 <math><mrow><mi>남는받침</mi><mo>(</mo><mi>f</mi><mo>)</mo></mrow></math>를 '없음'으로 정한다.
-                이웃한 두 음절에 대한 연음 함수 <math><mrow><mi>옮기기</mi></mrow></math>를 다음과 같이 정한다.
+                받침 <math><mrow><mi>f</mi><mo>∈</mo><mi>연음받침</mi></mrow></math>에 대하여, 표 2에서 <math><mrow><mi>f</mi></mrow></math>가 있는 줄의 넘어가는 초성을 <math><mrow><mi>넘어가는초성</mi><mo>(</mo><mi>f</mi><mo>)</mo></mrow></math>, 남는 받침을 <math><mrow><mi>남는받침</mi><mo>(</mo><mi>f</mi><mo>)</mo></mrow></math>로 쓴다.
+                홑받침은 통째로 넘어가므로 <math><mrow><mi>남는받침</mi><mo>(</mo><mi>f</mi><mo>)</mo></mrow></math>는 '없음'이다.
+                이렇게 두 함수 <math><mrow><mi>넘어가는초성</mi><mo>:</mo><mi>연음받침</mi><mo>→</mo><mi>모든자모</mi></mrow></math>, <math><mrow><mi>남는받침</mi><mo>:</mo><mi>연음받침</mi><mo>→</mo><mi>모든자모</mi></mrow></math>를 정한다.
+            </p>
+            <p>
+                이웃한 두 음절에 연음을 적용하는 함수 <math><mrow><mi>옮기기</mi></mrow></math>는 다음과 같다.
                 뒤 음절의 초성 <math><mrow><msub><mi>i</mi><mn>2</mn></msub></mrow></math>가 ㅇ이고 앞 음절의 받침 <math><mrow><msub><mi>f</mi><mn>1</mn></msub></mrow></math>이 <math><mrow><mi>연음받침</mi></mrow></math>에 속하면
             </p>
             <math display="block">
@@ -375,7 +410,7 @@
 
         <div class="proof">
             <p>
-                (가) 연음이 일어나지 않으면 두 음절이 그대로이므로 분명하다.
+                (가) 연음이 일어나지 않으면 두 음절이 그대로이므로 당연하다.
                 연음이 일어나면 바뀌는 것은 앞 음절의 받침과 뒤 음절의 초성뿐이다.
                 표 2를 보면 <math><mrow><mi>넘어가는초성</mi></mrow></math>의 치역은 현대 초성으로만 이루어져 있으므로 <math><mrow><mi>넘어가는초성</mi><mo>(</mo><msub><mi>f</mi><mn>1</mn></msub><mo>)</mo><mo>∈</mo><mi>현대초성</mi></mrow></math>이고,
                 <math><mrow><mi>남는받침</mi></mrow></math>의 치역은 <math><mrow><mo>{</mo><mtext>없음</mtext><mo>,</mo><mi mathvariant="normal">ᆨ</mi><mo>,</mo><mi mathvariant="normal">ᆫ</mi><mo>,</mo><mi mathvariant="normal">ᆯ</mi><mo>,</mo><mi mathvariant="normal">ᆸ</mi><mo>}</mo></mrow></math>으로 현대 받침으로만 이루어져 있으므로 <math><mrow><mi>남는받침</mi><mo>(</mo><msub><mi>f</mi><mn>1</mn></msub><mo>)</mo><mo>∈</mo><mi>현대종성</mi></mrow></math>이다.
@@ -389,11 +424,17 @@
         </div>
 
         <p>
-            (가)는 연음 때문에 깨진 글자가 생기는 일이 없음을, (나)는 연음을 거쳐도 글자가 더해지거나 빠지지 않음을 뜻한다.
-            저장소의 검사는 두 음절을 이어서 변환기에 넣고 결과가 <math><mi>옮기기</mi></math>와 같은 현대 음절 둘인지 확인한다.
-            현대 음절의 모든 쌍은 약 1억 2천만 가지여서, 연음을 결정하는 앞 음절의 받침과 뒤 음절의 초성이 빠짐없이 나오도록
-            '모든 앞 음절 × 초성 19가지'와 '받침 28가지 × 모든 뒤 음절'을 검사한다.
+            쉽게 말해, (가)는 연음 때문에 깨진 글자가 생기지 않는다는 뜻이고, (나)는 연음을 해도 자모가 더해지거나 빠지지 않는다는 뜻이다.
         </p>
+        <p>
+            저장소의 검사는 두 음절을 이어서 변환기에 넣고, 나온 두 음절이 <math><mi>옮기기</mi></math>의 결과와 같은지 확인한다.
+            현대 음절 두 개를 짝짓는 방법은 약 1억 2천만 가지라서 모두 넣어 보지는 않는다.
+            연음을 정하는 것은 앞 음절의 받침과 뒤 음절의 초성뿐이므로, 받침과 초성의 모든 짝이 빠짐없이 나오도록 다음 두 묶음을 넣는다.
+        </p>
+        <ul>
+            <li>현대 음절 11172자 각각의 뒤에 '가', '까', …, '하'의 19자를 하나씩 이은 것</li>
+            <li>'가' 아래에 받침 28가지를 하나씩 붙인 음절 각각의 뒤에 현대 음절 11172자를 하나씩 이은 것</li>
+        </ul>
 
         <h2>5&ensp;치환과 연음을 함께</h2>
 
@@ -408,19 +449,21 @@
         <div class="statement">
             <p>
                 <b>정리 5 (치환한 뒤에 연음한다).</b>
-                <math><mrow><mi>변환음절</mi></mrow></math>에 속하는 두 음절 <math><mrow><msub><mi>s</mi><mn>1</mn></msub></mrow></math>, <math><mrow><msub><mi>s</mi><mn>2</mn></msub></mrow></math>가 이어지면 변환기는 이를
+                <math><mrow><mi>변환음절</mi></mrow></math>에 속하는 두 음절 <math><mrow><msub><mi>s</mi><mn>1</mn></msub></mrow></math>, <math><mrow><msub><mi>s</mi><mn>2</mn></msub></mrow></math>가 이어져 있으면, 변환기는 이를
             </p>
             <math display="block">
                 <mrow><mi>옮기기</mi><mo>(</mo><mi>바꾸기</mi><mo>(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>)</mo><mo>,</mo><mi>바꾸기</mi><mo>(</mo><msub><mi>s</mi><mn>2</mn></msub><mo>)</mo><mo>)</mo></mrow>
             </math>
             <p>
-                의 두 음절로 바꾸고, 이 두 음절은 모두 <math><mrow><mi>현대음절</mi></mrow></math>에 속한다.
+                의 두 음절로 바꾼다. 곧 각 음절을 먼저 치환하고, 그다음에 연음한다.
+                이렇게 나온 두 음절은 모두 <math><mrow><mi>현대음절</mi></mrow></math>에 속한다.
             </p>
         </div>
 
         <div class="proof">
             <p>
-                변환기가 이 두 음절을 내는지는 아래의 검사로 확인한다.
+                변환기가 정말 이 두 음절을 내놓는지는 증명이 아니라 아래의 검사로 확인한다.
+                결과가 <math><mrow><mi>현대음절</mi></mrow></math>에 속한다는 것은 다음과 같이 보인다.
                 정리 3의 증명에서 본 것처럼 <math><mrow><mi>s</mi><mo>∈</mo><mi>변환음절</mi></mrow></math>이면 <math><mrow><mi>바꾸기</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>∈</mo><mi>현대음절</mi></mrow></math>이므로 <math><mrow><mi>바꾸기</mi><mo>(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>)</mo></mrow></math>, <math><mrow><mi>바꾸기</mi><mo>(</mo><msub><mi>s</mi><mn>2</mn></msub><mo>)</mo></mrow></math>는 모두 <math><mrow><mi>현대음절</mi></mrow></math>에 속한다.
                 정리 4 (가)에 의해 <math><mrow><mi>옮기기</mi></mrow></math>를 거친 두 음절도 <math><mrow><mi>현대음절</mi></mrow></math>에 속한다.
             </p>
@@ -428,8 +471,9 @@
 
         <p>
             연음은 앞 음절의 받침과 뒤 음절의 초성에만 달려 있다.
-            그래서 저장소의 검사는 변환되는 받침 32가지와 변환되는 초성 29가지의 모든 짝 928가지를
-            'ㄱ, ㅏ, 받침'인 음절과 '초성, ㅏ'인 음절로 만들어 이어 넣고, 결과가 정리와 같은지 확인한다.
+            그래서 저장소의 검사는 변환되는 받침 32가지와 변환되는 초성 29가지를 짝지은 928가지만 확인한다.
+            짝마다 앞 음절은 'ㄱ, ㅏ'에 그 받침을 붙이고, 뒤 음절은 그 초성에 'ㅏ'를 붙여 만든다.
+            예를 들어 받침 ㄳ과 초성 ㅇ의 짝은 '갃아'가 되고, 변환기가 이를 '각사'로 바꾸는지 확인한다.
         </p>
 
         <div class="statement">
@@ -441,10 +485,16 @@
 
         <div class="proof">
             <p>
-                음절의 받침은 그 음절과 뒤 음절 사이의 연음에서만 바뀌고, 초성은 앞 음절과 그 음절 사이의 연음에서만 바뀐다.
-                따라서 이웃한 두 음절마다 연음이 일어나는지는 치환한 앞 음절의 받침 <math><mrow><mi>바꾸기</mi><mo>(</mo><msub><mi>f</mi><mn>1</mn></msub><mo>)</mo></mrow></math>과 치환한 뒤 음절의 초성 <math><mrow><mi>바꾸기</mi><mo>(</mo><msub><mi>i</mi><mn>2</mn></msub><mo>)</mo></mrow></math>만으로 정해진다.
-                정리 5에 의해 변환 결과는 <math><mrow><mi>현대음절</mi></mrow></math>에 속하는 음절로만 이루어지고, 그 자모는 <math><mrow><mi>바뀌는자모</mi></mrow></math>에 속하지 않으므로
-                두 번째 변환에서 치환은 아무것도 바꾸지 않는다. 이제 결과에서 이웃한 두 음절을 보자.
+                두 번째 변환에서 치환도, 연음도 아무것도 바꾸지 않음을 보이면 된다.
+            </p>
+            <p>
+                <b>치환.</b> 정리 5에 의해 첫 번째 변환의 결과는 <math><mrow><mi>현대음절</mi></mrow></math>에 속하는 음절로만 이루어진다.
+                현대 자모는 <math><mrow><mi>바뀌는자모</mi></mrow></math>에 속하지 않으므로, 두 번째 변환에서 치환은 아무것도 바꾸지 않는다.
+            </p>
+            <p>
+                <b>연음.</b> 음절의 받침은 그 음절과 뒤 음절 사이의 연음에서만 바뀌고, 초성은 앞 음절과 그 음절 사이의 연음에서만 바뀐다.
+                그래서 이웃한 두 음절마다 연음이 일어나는지는 치환한 앞 음절의 받침 <math><mrow><mi>바꾸기</mi><mo>(</mo><msub><mi>f</mi><mn>1</mn></msub><mo>)</mo></mrow></math>과 치환한 뒤 음절의 초성 <math><mrow><mi>바꾸기</mi><mo>(</mo><msub><mi>i</mi><mn>2</mn></msub><mo>)</mo></mrow></math>만으로 정해진다.
+                첫 번째 변환의 결과에서 이웃한 두 음절을 보자.
             </p>
             <ul>
                 <li>
@@ -453,7 +503,7 @@
                 </li>
                 <li>
                     연음이 일어나지 않았다면 <math><mrow><mi>바꾸기</mi><mo>(</mo><msub><mi>i</mi><mn>2</mn></msub><mo>)</mo><mo>≠</mo><mi mathvariant="normal">ᄋ</mi></mrow></math>이거나 <math><mrow><mi>바꾸기</mi><mo>(</mo><msub><mi>f</mi><mn>1</mn></msub><mo>)</mo><mo>∉</mo><mi>연음받침</mi></mrow></math>이다.
-                    결과에서도 두 자모는 그대로이므로 두 번째 변환에서도 연음이 일어나지 않는다.
+                    이 두 자모는 첫 번째 변환에서 바뀌지 않았으므로, 두 번째 변환에서도 연음이 일어나지 않는다.
                 </li>
             </ul>
             <p>
@@ -462,32 +512,31 @@
         </div>
 
         <p>
-            이 정리는 옛 초성이 ㅇ으로 바뀌어 받침을 받은 경우에도 성립한다.
-            저장소의 검사는 정리 5의 928가지 글을 모두 두 번씩 변환하여 결과가 같은지 확인한다.
+            쉽게 말해, 변환한 글을 다시 변환해도 달라지지 않는다. 옛 초성이 ㅇ으로 바뀌어 받침을 받은 경우도 마찬가지이다.
+            저장소의 검사는 정리 5의 928가지 글을 모두 두 번씩 변환해 보고, 두 결과가 같은지 확인한다.
         </p>
 
         <h2>6&ensp;이 증명이 말하는 것과 말하지 않는 것</h2>
 
         <ul>
             <li>
-                위의 증명은 변환기를 수학으로 옮겨 적은 <b>모델</b>에 대한 것이다.
-                실제 프로그램이 모델과 똑같이 동작하는지는 증명이 아니라 저장소의 전수 검사로 확인한다.
-                경우의 수가 유한하므로 모든 경우를 확인하는 것은 그 자체로 증명이지만,
-                검사를 수행하는 프로그램이 올바르다는 것은 믿어야 한다.
+                위의 증명은 변환기를 식으로 옮겨 적은 <b>모델</b>에 대한 것이다.
+                실제 프로그램이 모델과 똑같이 움직이는지는 증명이 아니라 저장소의 검사로 확인한다.
+                경우의 수가 유한하므로 모든 경우를 넣어 보면 그 자체로 증명이 되지만, 검사 프로그램이 올바르다는 것은 믿고 가야 한다.
             </li>
             <li>
-                정리 4, 5, 6의 검사는 가능한 모든 음절 짝을 확인한 것이 아니고, 정리 6의 검사는 두 음절로 된 글만 넣는다.
-                확인하지 않은 경우도 같은 결과를 낸다는 것은 연음이 앞 음절의 받침과 뒤 음절의 초성에만 달려 있다는 프로그램의 구조에 기대고 있다.
+                정리 4, 5, 6의 검사는 가능한 음절 짝을 모두 넣어 본 것이 아니다. 또 정리 6의 검사에는 두 음절짜리 글만 넣는다.
+                넣어 보지 않은 경우도 맞다고 보는 것은, 연음이 앞 음절의 받침과 뒤 음절의 초성에만 달려 있다는 프로그램의 구조를 믿기 때문이다.
             </li>
             <li>
-                규칙표의 내용, 곧 ㅿ을 ㅇ으로 읽고 ㆍ를 ㅏ로 읽는 것이 국어학적으로 옳은지는 다루지 않는다.
-                연음표도 마찬가지로, 변환기는 받침을 옮겨 적을 뿐 오늘날 표준 발음의 된소리되기나 ㅎ 탈락은 따르지 않는다.
-                예를 들어 '값이'는 [갑씨], '좋아'는 [조아]로 읽지만 변환기는 '갑시', '조하'로 바꾼다.
-                이 문서는 표가 주어졌을 때 변환기가 그 표를 어김없이 따른다는 것만을 보인다.
+                표 1과 표 2의 내용이 국어학적으로 옳은지는 다루지 않는다. 예를 들어 ㅿ을 ㅇ으로, ㆍ를 ㅏ로 읽는 것이 맞는지는 따지지 않는다.
+                연음도 받침을 옮겨 적기만 할 뿐, 오늘날 표준 발음의 된소리되기나 ㅎ 탈락은 따르지 않는다.
+                그래서 '값이'는 [갑씨], '좋아'는 [조아]로 읽지만 변환기는 '갑시', '조하'로 바꾼다.
+                이 문서가 보이는 것은 표가 주어졌을 때 변환기가 그 표를 어김없이 따른다는 것뿐이다.
             </li>
             <li>
-                성조 표시(방점)와 호환 자모 입력의 처리는 이 문서의 범위 밖이다.
-                한글 자모 확장 영역(U+A960–U+A97F, U+D7B0–U+D7FF)의 옛 자모는 변환기가 오류로 거절하며, 역시 이 문서의 범위 밖이다.
+                방점(성조 표시)과 호환 자모 입력을 처리하는 부분은 다루지 않는다.
+                한글 자모 확장 영역(U+A960–U+A97F, U+D7B0–U+D7FF)의 옛 자모는 변환기가 오류로 거절하며, 이 역시 다루지 않는다.
             </li>
         </ul>
 
