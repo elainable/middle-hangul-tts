@@ -1,0 +1,47 @@
+#header "speak.h"
+#include <stdio.h>
+#include <string.h>
+#include <elcl/string.elc>
+#include <elcl/utf8.elc>
+#include <elcl/buf.elc>
+#include <elcl/dynarr.elc>
+#include "../src/speak/speak.elc"
+
+static func read_line(char* line, int size) -> int
+inline {
+    if (!fgets(line, size, stdin))
+    {
+        return 0;
+    }
+
+    line[strcspn(line, "\n")] = 0;
+
+    return 1;
+}
+
+func main() -> int
+{
+    char* line = Mem::alloc::<char>(4096);
+
+    while (read_line(line, 4096))
+    {
+        Result<Dynarr<Sound>, String> result = Speak::sounds(line);
+
+        if (Result::is_fail(result))
+        {
+            printf("!%.*s\n", result.error.len, result.error.data);
+            Mem::free(result.error.data);
+        }
+        else
+        {
+            Dynarr<Sound> sounds = result.value;
+            String        text = Speak::text(sounds);
+
+            printf("=%.*s\n", text.len, text.data);
+            Mem::free(text.data);
+            Dynarr::free(&sounds);
+        }
+    }
+
+    return 0;
+}

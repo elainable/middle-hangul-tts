@@ -17,11 +17,6 @@
             .statement > :last-child { margin-bottom: 0; }
             .proof { margin: 12px 0; }
             .proof::after { content: "∎"; display: block; text-align: right; }
-            body { counter-reset: check; }
-            .check { counter-increment: check; font-size: 15px; text-align: center; color: var(--muted); margin: 8px 0; }
-            .check::before { content: "검사 " counter(check) ". "; font-weight: bold; color: var(--fg); }
-            .check.pass { color: var(--fg); }
-            .check.fail { color: var(--bad); font-weight: bold; }
         </style>
     </head>
     <body>
@@ -35,8 +30,9 @@
             <b>요약.</b> 이 변환기는 훈민정음 시대의 옛한글을 오늘날의 한글 발음으로 바꾼다.
             예를 들어 <b>ᄒᆞᆫ</b>을 <b>한</b>으로, <b>값이</b>를 <b>갑시</b>로 읽는다.
             이 문서는 변환의 각 단계가 지켜야 할 성질 네 가지를 수학적으로 증명한다.
-            증명마다 붙은 '검사'는 이 문서가 실제 변환기를 불러서, 정리가 말하는 모든 경우를 하나도 빼지 않고 확인한 결과이다.
-            검사한 경우는 모두 1,192,349가지이다.
+            실제 변환기가 정리대로 동작하는지는 저장소의 <a href="https://github.com/elainable/middle-hangul-tts/tree/main/proof">proof</a> 디렉토리에 있는 OCaml 검사가
+            정리가 말하는 모든 경우, 모두 1,192,349가지를 하나도 빼지 않고 확인한다.
+            검사는 저장소에서 <code>make proof</code>로 돌려 볼 수 있다.
         </p>
 
         <p>변환은 다음 네 단계를 거친다.</p>
@@ -191,12 +187,10 @@
 
         <p>
             이 정리는 어떤 음절도 분해와 합성을 거치면서 다른 글자로 바뀌거나 사라지지 않음을 뜻한다.
-            아래 첫 번째 검사는 위의 식 자체를, 두 번째 검사는 변환기의 합성이
+            저장소의 검사는 위의 식 자체를 확인하고, 변환기의 합성이
             <math><mi>φ</mi></math>와 같은 값을 내고 분해했다 합친 음절이 원래 음절인지를 확인한다.
             두 사실을 합치면 변환기의 분해는 <math><mi>φ</mi></math>의 역함수, 곧 <math><mi>ψ</mi></math>와 같다.
         </p>
-        <p class="check" data-check="formula">검사를 기다리는 중</p>
-        <p class="check" data-check="program">검사를 기다리는 중</p>
 
         <h2>2&ensp;옛 자모의 치환</h2>
 
@@ -207,7 +201,25 @@
         </p>
         <table>
             <thead><tr><th>옛 자모</th><th>바꾼 자모</th></tr></thead>
-            <tbody data-table="rules"></tbody>
+            <tbody>
+                <tr><td>ᅀ</td><td>ᄋ</td></tr>
+                <tr><td>ᄫ</td><td>ᄋ</td></tr>
+                <tr><td>ᅌ</td><td>ᄋ</td></tr>
+                <tr><td>ᅙ</td><td>ᄋ</td></tr>
+                <tr><td>ᅇ</td><td>ᄋ</td></tr>
+                <tr><td>ᄡ</td><td>ᄊ</td></tr>
+                <tr><td>ᄲ</td><td>ᄈ</td></tr>
+                <tr><td>ᄭ</td><td>ᄁ</td></tr>
+                <tr><td>ᄯ</td><td>ᄄ</td></tr>
+                <tr><td>ᄶ</td><td>ᄍ</td></tr>
+                <tr><td>ᆞ</td><td>ᅡ</td></tr>
+                <tr><td>ᆢ</td><td>ᅣ</td></tr>
+                <tr><td>ᆡ</td><td>ᅢ</td></tr>
+                <tr><td>ᇫ</td><td>ᆺ</td></tr>
+                <tr><td>ᇰ</td><td>ᆼ</td></tr>
+                <tr><td>ᇙ</td><td>ᆯ</td></tr>
+                <tr><td>ᇹ</td><td class="none">없음</td></tr>
+            </tbody>
         </table>
         <p class="caption"><b>표 1.</b> 치환 규칙. 위에서부터 초성 10자, 중성 3자, 종성 4자이다.</p>
 
@@ -287,8 +299,8 @@
         <p>
             이 정리는 변환 결과가 이미 완전한 현대 표기임을 뜻한다.
             변환한 글을 다시 변환기에 넣어도 더 바뀔 것이 남아 있지 않다.
+            저장소의 검사는 정리 3이 말하는 변환되는 음절 22272가지를 모두 두 번씩 변환하여 결과가 같은지 확인한다.
         </p>
-        <p class="check" data-check="idempotent">검사를 기다리는 중</p>
 
         <h2>3&ensp;변환할 수 있는 음절</h2>
 
@@ -350,10 +362,9 @@
 
         <p>
             이 정리는 변환기가 지원하는 글자의 범위를 빈틈없이 정한다.
-            아래 검사는 옛한글 자모로 만들 수 있는 95 × 71 × 89 = 600305가지 음절을 모두 변환기에 넣어서,
+            저장소의 검사는 옛한글 자모로 만들 수 있는 95 × 71 × 89 = 600305가지 음절을 모두 변환기에 넣어서,
             정리가 변환된다고 한 음절은 정리가 말한 글자로 변환되고 나머지는 모두 오류로 거절되는지 확인한다.
         </p>
-        <p class="check" data-check="success">검사를 기다리는 중</p>
 
         <h2>4&ensp;연음</h2>
 
@@ -365,11 +376,39 @@
         <div class="tables">
             <table>
                 <thead><tr><th>홑받침</th><th>넘어가는 초성</th></tr></thead>
-                <tbody data-table="singles"></tbody>
+                <tbody>
+                    <tr><td>ᆨ</td><td>ᄀ</td></tr>
+                    <tr><td>ᆩ</td><td>ᄁ</td></tr>
+                    <tr><td>ᆫ</td><td>ᄂ</td></tr>
+                    <tr><td>ᆮ</td><td>ᄃ</td></tr>
+                    <tr><td>ᆯ</td><td>ᄅ</td></tr>
+                    <tr><td>ᆷ</td><td>ᄆ</td></tr>
+                    <tr><td>ᆸ</td><td>ᄇ</td></tr>
+                    <tr><td>ᆺ</td><td>ᄉ</td></tr>
+                    <tr><td>ᆻ</td><td>ᄊ</td></tr>
+                    <tr><td>ᆽ</td><td>ᄌ</td></tr>
+                    <tr><td>ᆾ</td><td>ᄎ</td></tr>
+                    <tr><td>ᆿ</td><td>ᄏ</td></tr>
+                    <tr><td>ᇀ</td><td>ᄐ</td></tr>
+                    <tr><td>ᇁ</td><td>ᄑ</td></tr>
+                    <tr><td>ᇂ</td><td>ᄒ</td></tr>
+                </tbody>
             </table>
             <table>
                 <thead><tr><th>겹받침</th><th>남는 받침</th><th>넘어가는 초성</th></tr></thead>
-                <tbody data-table="doubles"></tbody>
+                <tbody>
+                    <tr><td>ᆪ</td><td>ᆨ</td><td>ᄉ</td></tr>
+                    <tr><td>ᆬ</td><td>ᆫ</td><td>ᄌ</td></tr>
+                    <tr><td>ᆭ</td><td>ᆫ</td><td>ᄒ</td></tr>
+                    <tr><td>ᆰ</td><td>ᆯ</td><td>ᄀ</td></tr>
+                    <tr><td>ᆱ</td><td>ᆯ</td><td>ᄆ</td></tr>
+                    <tr><td>ᆲ</td><td>ᆯ</td><td>ᄇ</td></tr>
+                    <tr><td>ᆳ</td><td>ᆯ</td><td>ᄉ</td></tr>
+                    <tr><td>ᆴ</td><td>ᆯ</td><td>ᄐ</td></tr>
+                    <tr><td>ᆵ</td><td>ᆯ</td><td>ᄑ</td></tr>
+                    <tr><td>ᆶ</td><td>ᆯ</td><td>ᄒ</td></tr>
+                    <tr><td>ᆹ</td><td>ᆸ</td><td>ᄉ</td></tr>
+                </tbody>
             </table>
         </div>
         <p class="caption"><b>표 2.</b> 연음 규칙. 왼쪽은 홑받침 15자, 오른쪽은 겹받침 11자이다.</p>
@@ -434,18 +473,17 @@
 
         <p>
             (가)는 연음 때문에 깨진 글자가 생기는 일이 없음을, (나)는 연음을 거쳐도 소리가 더해지거나 빠지지 않음을 뜻한다.
-            아래 검사는 두 음절을 이어서 변환기에 넣고 결과가 <math><mi>L</mi></math>과 같은 현대 음절 둘인지 확인한다.
+            저장소의 검사는 두 음절을 이어서 변환기에 넣고 결과가 <math><mi>L</mi></math>과 같은 현대 음절 둘인지 확인한다.
             현대 음절의 모든 쌍은 약 1억 2천만 가지여서, 연음을 결정하는 앞 음절의 받침과 뒤 음절의 초성이 빠짐없이 나오도록
             '모든 앞 음절 × 초성 19가지'와 '받침 28가지 × 모든 뒤 음절'을 검사한다.
         </p>
-        <p class="check" data-check="link">검사를 기다리는 중</p>
 
         <h2>5&ensp;이 증명이 말하는 것과 말하지 않는 것</h2>
 
         <ul>
             <li>
                 위의 증명은 변환기를 수학으로 옮겨 적은 <b>모델</b>에 대한 것이다.
-                실제 프로그램이 모델과 똑같이 동작하는지는 증명이 아니라 전수 검사로 확인하였다.
+                실제 프로그램이 모델과 똑같이 동작하는지는 증명이 아니라 저장소의 전수 검사로 확인한다.
                 경우의 수가 유한하므로 모든 경우를 확인하는 것은 그 자체로 증명이지만,
                 검사를 수행하는 프로그램이 올바르다는 것은 믿어야 한다.
             </li>
@@ -464,7 +502,5 @@
 
         </main>
         <script src="theme.js"></script>
-        <script src="pkg.js"></script>
-        <script src="proof.js"></script>
     </body>
 </html>
