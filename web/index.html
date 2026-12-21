@@ -153,8 +153,8 @@
             /* 읽는 동안에는 화면을 붙잡아 둡니다: 스크롤도, 글 영역을 옆으로 미는 것도, 입력도 막습니다 */
             .locked, .locked body { overflow: hidden; overscroll-behavior: none; touch-action: none; }
             .locked #view { overflow-x: hidden; }
-            h1, textarea, details, #theme, #other { transition: opacity 0.3s; }
-            .locked :is(h1, textarea, details) { opacity: 0.25; pointer-events: none; }
+            h1, textarea, details, .ime, #keypad, #theme, #other { transition: opacity 0.3s; }
+            .locked :is(h1, textarea, details, .ime, #keypad) { opacity: 0.25; pointer-events: none; }
             .locked :is(#theme, #other) { opacity: 0; pointer-events: none; }
             #caption { cursor: pointer; }
 
@@ -168,6 +168,26 @@
             #caption p:first-child { font-size: 1.7rem; line-height: 1.5; letter-spacing: 0.04em; }
             #caption p:last-child { font-size: 1.05rem; color: #b8ae98; letter-spacing: 0.08em; }
             main { padding-bottom: 140px; }
+
+            /* 옛한글 입력기: 켜고 끄는 단추와 키 안내, 그리고 휴대폰에서 쓰는 화면 자판 */
+            .ime { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 8px 6px 0; font-size: 14px; color: var(--muted); }
+            .ime button { border: none; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+            .ime button[aria-pressed="true"] { color: var(--fg); }
+            .ime kbd { font: inherit; }
+            .ime .help { flex-basis: 100%; font-size: 13px; line-height: 1.6; }
+            #keypad { margin: 10px 6px 0; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+            #keypad div { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
+            #keypad button {
+                flex: 0 1 2.6rem; min-width: 0; height: 2.6rem; padding: 0; border: 1px solid var(--rule); border-radius: 3px;
+                background: rgba(255, 250, 235, 0.18); font-size: 1.05rem; color: var(--fg);
+            }
+            #keypad button:active { background: var(--lit); }
+            #keypad button.old { color: var(--seal); }
+            #keypad button.on { background: var(--seal); border-color: var(--seal); color: #f4ead4; }
+            #keypad [data-code="Space"] { flex-basis: 9rem; font-size: 0.9rem; }
+            #keypad :is([data-code="거성"], [data-code="상성"]) { flex-basis: 4.2rem; font-size: 0.9rem; }
+            #keypad :is([data-code="Shift"], [data-code="Backspace"], [data-code="Enter"], [data-code="KeyU"], [data-code="KeyI"]) { font-size: 0.8rem; }
+            #keypad :is([data-code="Shift"], [data-code="Backspace"], [data-code="Enter"]) { flex-basis: 3.6rem; }
 
             details { margin: 28px 6px 0; }
             summary { cursor: pointer; color: var(--muted); font-size: 14px; text-align: right; list-style: none; }
@@ -211,6 +231,18 @@
 .새.로 .스.믈여.듧 ᄍᆞᇰ.ᄅᆞᆯ 맹.ᄀᆞ.노.니,
 :사ᄅᆞᆷ:마.다 :ᄒᆡ.ᅇᅧ, :수.ᄫᅵ 니.겨,
 .날.로 .ᄡᅮ.메 뼌ᅙᅡᆫ.킈 ᄒᆞ.고.져 ᄒᆞᇙ ᄯᆞᄅᆞ.미.니.라.</textarea>
+        <div class="ime">
+            <button id="ime" type="button" aria-pressed="true">옛한글 입력: 켜짐</button>
+            <button id="keypad-toggle" type="button" aria-expanded="false" aria-controls="keypad">화면 자판</button>
+            <span class="help">
+                두벌식 자판으로 칩니다 (한/글 두벌식 옛글과 같은 배열, 운영체제 입력기는 영문 상태로 두세요) ·
+                <kbd>Shift</kbd>+<kbd>A</kbd> ㅿ <kbd>D</kbd> ㆁ <kbd>G</kbd> ㆆ <kbd>K</kbd> ㆍ <kbd>Z X C V B N</kbd> ᄼ ᄾ ᅎ ᅐ ᅔ ᅕ ·
+                <kbd>Shift</kbd>+<kbd>I</kbd> 거성 <kbd>U</kbd> 상성 (방금 친 글자에 붙습니다) <kbd>F</kbd> 끊기 ·
+                ᄢ ᄠ ㅸ ᇙ ᆡ 는 낱자를 이어 치면 됩니다 (ㅂㅅㄱ, ㅂㄷ, ㅂㅇ, ㄹㆆ, ㆍㅣ) ·
+                <kbd>Shift</kbd>+<kbd>Space</kbd> 켜고 끄기
+            </span>
+        </div>
+        <div id="keypad" hidden></div>
         <details>
             <summary>소리</summary>
             <table>
@@ -222,6 +254,7 @@
         <div id="caption" lang="ko"><p></p><p></p></div>
         <script src="pkg.js"></script>
         <script src="main.js"></script>
+        <script src="ime.js"></script>
         <script src="theme.js"></script>
     </body>
 </html>
