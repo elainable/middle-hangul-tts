@@ -123,8 +123,11 @@ let split s =
   let (i, m, f) = psi (code s - syllable_base) in
   (chr (initial_base + i), chr (medial_base + m), final_at f)
 
-let modern (i, m, f) =
-  fuse (translate i, translate m, translate_final f)
+let translate_syllable (i, m, f) =
+  (translate i, translate m, translate_final f)
+
+let modern s =
+  fuse (translate_syllable s)
 
 let speak = ref "build/proof_speak"
 
@@ -257,48 +260,81 @@ let check_program () =
   against false;
   report "정리 1, 변환기" (2 * 11172)
 
+let twice name texts =
+  let once = speech texts in
+  let again = speech once in
+  for k = 0 to Array.length texts - 1 do
+    if once.(k) <> none && once.(k) = again.(k) then pass ()
+    else fail (Printf.sprintf "'%s' 한 번 %s, 두 번 %s" texts.(k) (show once.(k)) (show again.(k)))
+  done;
+
+  report name (Array.length texts)
+
 let check_idempotent () =
   let texts = ref [] in
   each3 supported_initials supported_medials supported_finals (fun i m f ->
     texts := (i ^ m ^ f) :: !texts
   );
 
-  let texts = Array.of_list (List.rev !texts) in
-  let once = speech texts in
-  let twice = speech once in
-  for k = 0 to Array.length texts - 1 do
-    if once.(k) <> none && once.(k) = twice.(k) then pass ()
-    else fail (Printf.sprintf "'%s' 한 번 %s, 두 번 %s" texts.(k) (show once.(k)) (show twice.(k)))
-  done;
-
-  report "정리 2" (size3 supported_initials supported_medials supported_finals)
+  twice "정리 2" (Array.of_list (List.rev !texts))
 
 let check_success () =
+  let convertible = ref 0 in
   each3 old_initials old_medials old_finals (fun i m f ->
-    add (i ^ m ^ f) (modern (i, m, f))
+    let want = modern (i, m, f) in
+    if want <> none then incr convertible;
+    add (i ^ m ^ f) want
   );
 
   against true;
-  report "정리 3" (size3 old_initials old_medials old_finals)
+  report "정리 3" (size3 old_initials old_medials old_finals);
 
-let add_pair a b =
-  let (p, q) = link (split a) (split b) in
+  if !convertible = 22272 then pass ()
+  else fail (Printf.sprintf "변환되는 음절이 %d가지" !convertible);
+  report "정리 3, 개수" 1
+
+let add_link input p q =
+  let (p, q) = link (translate_syllable p) (translate_syllable q) in
   let x = fuse p in
   let y = fuse q in
-  if x = none || y = none then add (a ^ b) none
-  else add (a ^ b) (x ^ y)
+  if x = none || y = none then add input none
+  else add input (x ^ y)
 
 let check_link () =
   Array.iter (fun a ->
-    Array.iter (fun i -> add_pair a (fuse (i, "ᅡ", none))) modern_initials
+    Array.iter (fun i ->
+      let b = fuse (i, "ᅡ", none) in
+      add_link (a ^ b) (split a) (split b)
+    ) modern_initials
   ) syllables;
 
   Array.iter (fun f ->
-    Array.iter (fun b -> add_pair (fuse ("ᄀ", "ᅡ", f)) b) syllables
+    let a = fuse ("ᄀ", "ᅡ", f) in
+    Array.iter (fun b -> add_link (a ^ b) (split a) (split b)) syllables
   ) modern_finals;
 
   against false;
   report "정리 4" (11172 * 19 + 28 * 11172)
+
+let pairs () =
+  let res = ref [] in
+  Array.iter (fun f ->
+    Array.iter (fun i ->
+      res := (("ᄀ", "ᅡ", f), (i, "ᅡ", none)) :: !res
+    ) supported_initials
+  ) supported_finals;
+  List.rev !res
+
+let text (i, m, f) =
+  i ^ m ^ f
+
+let check_mixed () =
+  List.iter (fun (p, q) -> add_link (text p ^ text q) p q) (pairs ());
+  against false;
+  report "정리 5" (Array.length supported_finals * Array.length supported_initials)
+
+let check_text () =
+  twice "정리 6" (Array.of_list (List.map (fun (p, q) -> text p ^ text q) (pairs ())))
 
 let () =
   if Array.length Sys.argv > 1 then speak := Sys.argv.(1);
@@ -308,5 +344,7 @@ let () =
   check_idempotent ();
   check_success ();
   check_link ();
+  check_mixed ();
+  check_text ();
 
   if not !all_ok then exit 1
