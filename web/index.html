@@ -113,19 +113,22 @@
             }
             #view span { position: relative; border-radius: 0.15em; }
             /* 옛 책처럼 띄어쓰기 없이, 글자 하나가 칸 하나를 차지하도록 바둑판처럼 맞춥니다 */
-            #view span.syl { display: inline-block; writing-mode: horizontal-tb; width: 1.2em; height: 1.25em; line-height: 1.25em; text-align: center; vertical-align: middle; }
+            /* 글자 칸은 줄 칸(1.75em)을 꽉 채우고 줄의 오른쪽 끝(top)에 붙여, 글자가 계선 사이 한가운데에 오게 합니다
+               (세로쓰기에서 vertical-align: middle 은 x-height 의 절반만큼 오른쪽으로 쏠립니다) */
+            #view span.syl { display: inline-block; writing-mode: horizontal-tb; width: 1.75em; height: 1.25em; line-height: 1.25em; text-align: center; vertical-align: top; }
             #view span.gap { display: none; }
             /* 쉬는 자리는 칸을 차지하지 않고, 앞 글자의 오른쪽 아래에 작은 고리점으로 찍습니다 */
-            #view span.stop { display: inline-block; width: 0; height: 0; font-size: 0; vertical-align: middle; }
-            #view span.stop::after { content: ""; position: absolute; left: 1.02rem; top: -0.5rem; width: 0.36rem; height: 0.36rem; border: 1.5px solid currentColor; border-radius: 50%; }
+            /* 고리점 자리도 줄 칸 너비로 잡아 두고(글자는 감춥니다), 고리점은 앞 글자의 오른쪽 아래, 계선 안쪽에 찍습니다 */
+            #view span.stop { display: inline-block; writing-mode: horizontal-tb; width: 1.75em; height: 0; vertical-align: top; visibility: hidden; }
+            #view span.stop::after { content: ""; visibility: visible; position: absolute; left: calc(50% + 0.52em); top: -0.42em; width: 0.17em; height: 0.17em; border: 1.5px solid currentColor; border-radius: 50%; }
             /* 읽는 동안에는 읽고 있는 구절만 밝은 종이로 남기고 나머지는 흐리게 합니다 */
             :root { --lit: #f6ecd2; }
             :root.dark { --lit: #3b352b; }
             #view span { transition: opacity 0.3s; }
             .speaking #view span { opacity: 0.4; }
-            .speaking #view span.reading { opacity: 1; border-radius: 0; background: var(--lit); box-shadow: 0.27em 0 0 var(--lit), -0.27em 0 0 var(--lit); }
+            .speaking #view span.reading { opacity: 1; border-radius: 0; background: var(--lit); }
             #view span.playing { color: var(--seal); text-shadow: 0 0 0.6px var(--seal); }
-            #view span.HIGH::before, #view span.LONG::before { content: ""; position: absolute; left: -0.17em; top: 50%; width: 0.2em; height: 0.2em; margin-top: -0.1em; border-radius: 50%; background: currentColor; }
+            #view span.HIGH::before, #view span.LONG::before { content: ""; position: absolute; left: 0.105em; top: 50%; width: 0.2em; height: 0.2em; margin-top: -0.1em; border-radius: 50%; background: currentColor; }
             #view span.LONG::before { margin-top: -0.32em; box-shadow: 0 0.44em currentColor; }
 
             /* 글을 적은 종이 한 장: 글의 너비만큼만 차지하고 가운데에 놓입니다 */
